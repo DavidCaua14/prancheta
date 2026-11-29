@@ -16,7 +16,23 @@ const COINS = [
  * Presente de boas-vindas: raios dourados, moedas caindo e o valor subindo
  * de 0 até o total. Fecha no botão (ou Esc).
  */
-export function GiftReveal({ amount, clubName, onClose }: { amount: number; clubName: string; onClose: () => void }) {
+export function GiftReveal({
+  amount,
+  clubName,
+  onClose,
+  kicker = "Presente de boas-vindas",
+  title = "Bolada no caixa!",
+  note = "Dá para um lance forte numa carta boa do leilão. Monte o time dos sonhos!",
+  auctionLink = true,
+}: {
+  amount: number;
+  clubName: string;
+  onClose: () => void;
+  kicker?: string;
+  title?: string;
+  note?: string;
+  auctionLink?: boolean;
+}) {
   const [shown, setShown] = useState(0);
   // a sede redesenha a cada segundo (relógio): o contador não pode recomeçar a cada vez
   const close = useRef(onClose);
@@ -58,10 +74,10 @@ export function GiftReveal({ amount, clubName, onClose }: { amount: number; club
 
       <div className="no-scrollbar relative flex max-h-full w-full max-w-sm flex-col items-center overflow-y-auto overflow-x-hidden text-center text-white">
         <p className="win-up t-heading text-sm uppercase tracking-[0.2em] text-[var(--sun)]" style={{ animationDelay: "0.1s" }}>
-          Presente de boas-vindas
+          {kicker}
         </p>
         <h2 id="gift-title" className="t-display mt-1 text-4xl text-white [text-shadow:0_4px_0_var(--ink)] sm:text-5xl [@media(max-height:700px)]:text-3xl">
-          Bolada no caixa!
+          {title}
         </h2>
 
         <div className="win-card relative mt-5 flex h-36 w-36 items-center justify-center rounded-full border-[4px] border-[var(--ink)] bg-[var(--sun)] shadow-[0_6px_0_var(--ink)] [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">
@@ -74,16 +90,18 @@ export function GiftReveal({ amount, clubName, onClose }: { amount: number; club
             <span className="t-num text-4xl text-[var(--grass-3)]">+{shown.toLocaleString("pt-BR")}</span>
             <span className="text-lg font-extrabold">moedas</span>
           </p>
-          <p className="mt-1 text-sm font-semibold opacity-80">Dá para um lance forte numa carta boa do leilão. Monte o time dos sonhos!</p>
+          <p className="mt-1 text-sm font-semibold opacity-80">{note}</p>
         </div>
 
-        <div className="win-up mt-4 grid w-full grid-cols-2 gap-2" style={{ animationDelay: "1s" }}>
-          <button type="button" onClick={onClose} className="btn btn-paper">
+        <div className={`win-up mt-4 grid w-full gap-2 ${auctionLink ? "grid-cols-2" : "grid-cols-1"}`} style={{ animationDelay: "1s" }}>
+          <button type="button" onClick={onClose} className={`btn ${auctionLink ? "btn-paper" : "btn-green"}`}>
             Valeu!
           </button>
-          <Link href="/leilao" className="btn btn-green">
-            <Icon name="gavel" className="h-5 w-5" /> Ir ao leilão
-          </Link>
+          {auctionLink && (
+            <Link href="/leilao" className="btn btn-green">
+              <Icon name="gavel" className="h-5 w-5" /> Ir ao leilão
+            </Link>
+          )}
         </div>
       </div>
     </div>

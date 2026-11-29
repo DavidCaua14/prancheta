@@ -27,6 +27,8 @@ import { CrestSvg } from "./CrestSvg";
 import { ClubTab } from "./ClubTab";
 import { RankingTeaser } from "@/components/ranking/RankingTeaser";
 import { TemporadasTeaser } from "@/components/tp/TemporadasTeaser";
+import { AwayCard } from "@/components/daily/AwayCard";
+import { DailyPanel } from "@/components/daily/DailyPanel";
 import { claimGifts, collectHomeIncome } from "@/lib/club/structure";
 import { GiftReveal } from "@/components/club/GiftReveal";
 
@@ -326,6 +328,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
         {tab === "inicio" && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
             <div className="flex min-w-0 flex-col gap-4">
+              <AwayCard clubId={club.id} pos={leagueInfo?.pos ?? null} coins={club.coins ?? 0} />
               {/* próxima partida (liga) */}
               <Panel className="relative overflow-hidden !p-0">
                 <div className="pitch absolute inset-0 opacity-25" aria-hidden />
@@ -390,6 +393,9 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                   );
                 })()}
               </Panel>
+
+              {/* baú e missões do dia */}
+              {club.squad && <DailyPanel clubName={club.name} onCoins={() => void reload({ fresh: true })} />}
 
               {/* atalhos */}
               <div className="grid grid-cols-3 gap-2 sm:gap-3">

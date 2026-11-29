@@ -586,3 +586,17 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
   `GiftReveal` (raios, moedas caindo, contador até +5.000) e relê o clube. Vale para quem já tinha clube (na próxima
   visita) e para todo clube novo ao chegar na sede depois da peneira.
 - Novo presente no futuro: outro bit (2, 4, …) e outro valor, no mesmo padrão.
+
+## Todo dia (`0040_daily.sql`, `lib/daily.ts`, `components/daily/`)
+
+- **Baú com sequência:** `open_daily_chest()` uma vez por dia (Brasília). Dia seguido soma; faltou um dia, volta ao 1º.
+  Prêmios 50, 60, 70, 80, 100, 120, 300 (`CHEST_REWARDS` / `chest_reward`), em ciclo de 7.
+- **Missões do dia:** `daily_missions(dia)` sorteia 3 (fácil 30, média 60, difícil 100) pela data, iguais para todos.
+  `daily_progress` confere em `match_points`, `lineup_log`, `match_changes`/`cup_changes` e `auction_lots`;
+  `claim_daily(i)` paga uma vez. Os jogos contam depois de pontuados (alguns minutos após o apito).
+- **Peso no banco:** só 4 colunas no clube (`streak`, `streak_day`, `daily_day`, `daily_claims`), sobrescritas a cada dia,
+  sem permissão de escrita pelo app. Nenhuma linha nova por dia.
+- **Economia:** técnico que joga todo dia ganha até ~780 (baú) + ~1.330 (missões) por semana, além dos ~2.400 atuais.
+- **Enquanto você estava fora:** o aparelho guarda a foto da última visita (`prancheta:visita:<clube>`: hora, posição,
+  moedas, lotes em que deu lance). Fora há 1 h ou mais, a sede faz uma consulta (`away_summary`) e mostra jogos,
+  mudança na tabela, lotes ganhos/perdidos, renda em casa e moedas.

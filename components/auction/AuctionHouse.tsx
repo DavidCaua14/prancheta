@@ -9,6 +9,7 @@ import { cardPotential, potentialLabel } from "@/lib/cards/evolution";
 import { CrestSvg } from "@/components/club/CrestSvg";
 import { ArtImg } from "@/components/ui/ArtImg";
 import { Icon } from "@/components/ui/Icon";
+import { rememberLot } from "@/lib/daily";
 import { loadAuction, placeBid, type AuctionBundle, type Bidder, type BidError, type LotState } from "@/lib/auction/data";
 import {
   BID_WINDOW_SECONDS,
@@ -292,6 +293,8 @@ export function AuctionHouse() {
       setLots((m) => new Map(m).set(key(res.lot.round, res.lot.idx), res.lot));
       setOpen(null);
       setToast("Lance dado! Você tem o maior lance.");
+      // a sede conta, na próxima visita, se o lote foi seu ou se cobriram o lance
+      rememberLot(club.id, res.lot.round, res.lot.idx);
       void refresh(round, club).catch(() => {});
       // atualiza o clube guardado no aparelho (moedas nas outras telas), sem esperar
       void getSession().then((s) => s && getMyClub(s, { fresh: true }));

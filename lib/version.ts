@@ -6,6 +6,8 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
  * de atualização obrigatória que os jogadores veem.
  */
 export const RELEASE_NOTES: string[] = [
+  "Novo: baú diário com sequência (o 7º dia vale 300 moedas) e 3 missões por dia",
+  "Novo: ao voltar, veja o que aconteceu enquanto você estava fora: jogos, tabela, leilão e moedas",
   "Novo: Prancheta Temporadas, o modo carreira grátis com clubes reais, em site próprio",
   "Treino no celular mostra estatísticas e o seu time antes do apito; telas com erro mostram aviso em vez de ficar em branco",
   "Botão de voltar no Elenco e no Meu clube (e o voltar do celular agora volta para o Início)",
