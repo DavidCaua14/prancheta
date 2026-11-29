@@ -608,10 +608,14 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
   `record_rounds` grava em `match_points.derby` e paga +100 moedas a quem vence (uma vez: a rodada só é gravada uma
   vez); `club_scores` conta o jogo em dobro; `matchRankPoints` mostra a parte "Clássico".
 - **Cansaço** (`FATIGUE_*`, `startStreaks`, `tiredSquad`): só ligas que começaram a partir de `FATIGUE_SINCE`
-  (as antigas não mudam de resultado). Até 2 jogos seguidos como titular, nada; depois −2% por jogo, até −8%, nos
-  números de quem começa jogando; uma rodada fora do time titular zera. Sai das escalações já gravadas: nada novo no
-  banco. Aparece na Escalação (selos "cansado −x%" / "descansado") e na sede (aviso no Time titular).
+  (as antigas não mudam de resultado). Até 3 jogos seguidos como titular, nada; depois −1% por jogo, até −5%, nos
+  números de quem começa jogando; uma rodada fora do time titular zera. Na tela: barra de condição física
+  (`condition`: 100% descansado, −10 por jogo seguido, mínimo 30%; perde rendimento a partir de 70%). Sai das escalações já gravadas: nada novo no
+  banco. Aparece na Escalação (barrinha por jogador) e, discreto, embaixo do Time titular na sede.
   As Edge Functions foram republicadas com o código novo (close-league v22, close-cup v14, score-round v3).
 - **Conquistas** (`/conquistas`, `lib/achievements.ts`): 20 conquistas com prêmio (~4.400 moedas no total, uma vez
   cada). Progresso em `achievement_stats` (match_points, club_seasons, cup_entries, auction_lots, friendlies, clubs);
   resgatadas em `clubs.achievements` (bits; o app não altera). Textos e ícones no app, na mesma ordem do SQL.
+- **Coleção de conquistas** (aba Meu clube, `AchievementsShelf`): medalhas conquistadas coloridas, as que faltam em
+  cinza. Medalha desenhada no código (`Medal`) até chegar a arte `public/art/ach-<slug>.webp` (prompts em
+  `docs/PROMPTS-IMAGENS.md`). Nada novo no banco.

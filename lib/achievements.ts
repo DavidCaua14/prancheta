@@ -8,29 +8,29 @@
 import type { IconName } from "@/components/ui/Icon";
 import { supabase } from "@/lib/supabase/client";
 
-export type AchievementText = { title: string; desc: string; icon: IconName; group: string };
+export type AchievementText = { slug: string; title: string; desc: string; icon: IconName; group: string };
 
 export const ACHIEVEMENTS: AchievementText[] = [
-  { title: "Estreia", desc: "Dispute seu primeiro jogo valendo pontos", icon: "whistle", group: "Em campo" },
-  { title: "Primeira vitória", desc: "Vença um jogo de liga ou passe de fase numa copa", icon: "star", group: "Em campo" },
-  { title: "Embalado", desc: "Some 10 vitórias", icon: "star", group: "Em campo" },
-  { title: "Máquina de vencer", desc: "Some 50 vitórias", icon: "trophy", group: "Em campo" },
-  { title: "Artilharia", desc: "Marque 50 gols", icon: "bolt", group: "Em campo" },
-  { title: "Chuva de gols", desc: "Marque 200 gols", icon: "bolt", group: "Em campo" },
-  { title: "Goleada", desc: "Vença por 3 gols de diferença", icon: "bolt", group: "Em campo" },
-  { title: "Muralha", desc: "Termine 10 jogos sem sofrer gol", icon: "shield", group: "Em campo" },
-  { title: "Dono do clássico", desc: "Vença um clássico da rodada", icon: "swap", group: "Em campo" },
-  { title: "Subiu!", desc: "Conquiste um acesso", icon: "arrow-right", group: "Temporadas" },
-  { title: "Campeão", desc: "Termine uma temporada em 1º lugar", icon: "trophy", group: "Temporadas" },
-  { title: "Elite", desc: "Chegue à Série A", icon: "trophy", group: "Temporadas" },
-  { title: "Lenda", desc: "Chegue à Liga das Lendas", icon: "star", group: "Temporadas" },
-  { title: "Rei da copa", desc: "Seja campeão de uma copa", icon: "trophy", group: "Temporadas" },
-  { title: "Primeiro arremate", desc: "Arremate uma carta no leilão", icon: "gavel", group: "Clube" },
-  { title: "Colecionador", desc: "Arremate 10 cartas no leilão", icon: "cards", group: "Clube" },
-  { title: "Obras no clube", desc: "Some 5 níveis de estrutura (estádio, lanchonete e loja)", icon: "home", group: "Clube" },
-  { title: "Estádio dos sonhos", desc: "Leve uma estrutura ao nível máximo", icon: "home", group: "Clube" },
-  { title: "Fiel ao clube", desc: "Abra o baú 7 dias seguidos", icon: "clock", group: "Clube" },
-  { title: "Resenha", desc: "Jogue um amistoso com um amigo", icon: "swap", group: "Clube" },
+  { slug: "estreia", title: "Estreia", desc: "Dispute seu primeiro jogo valendo pontos", icon: "whistle", group: "Em campo" },
+  { slug: "primeira-vitoria", title: "Primeira vitória", desc: "Vença um jogo de liga ou passe de fase numa copa", icon: "star", group: "Em campo" },
+  { slug: "embalado", title: "Embalado", desc: "Some 10 vitórias", icon: "star", group: "Em campo" },
+  { slug: "maquina", title: "Máquina de vencer", desc: "Some 50 vitórias", icon: "trophy", group: "Em campo" },
+  { slug: "artilharia", title: "Artilharia", desc: "Marque 50 gols", icon: "bolt", group: "Em campo" },
+  { slug: "chuva-de-gols", title: "Chuva de gols", desc: "Marque 200 gols", icon: "bolt", group: "Em campo" },
+  { slug: "goleada", title: "Goleada", desc: "Vença por 3 gols de diferença", icon: "bolt", group: "Em campo" },
+  { slug: "muralha", title: "Muralha", desc: "Termine 10 jogos sem sofrer gol", icon: "shield", group: "Em campo" },
+  { slug: "classico", title: "Dono do clássico", desc: "Vença um clássico da rodada", icon: "swap", group: "Em campo" },
+  { slug: "acesso", title: "Subiu!", desc: "Conquiste um acesso", icon: "arrow-right", group: "Temporadas" },
+  { slug: "campeao", title: "Campeão", desc: "Termine uma temporada em 1º lugar", icon: "trophy", group: "Temporadas" },
+  { slug: "elite", title: "Elite", desc: "Chegue à Série A", icon: "trophy", group: "Temporadas" },
+  { slug: "lenda", title: "Lenda", desc: "Chegue à Liga das Lendas", icon: "star", group: "Temporadas" },
+  { slug: "rei-da-copa", title: "Rei da copa", desc: "Seja campeão de uma copa", icon: "trophy", group: "Temporadas" },
+  { slug: "primeiro-arremate", title: "Primeiro arremate", desc: "Arremate uma carta no leilão", icon: "gavel", group: "Clube" },
+  { slug: "colecionador", title: "Colecionador", desc: "Arremate 10 cartas no leilão", icon: "cards", group: "Clube" },
+  { slug: "obras", title: "Obras no clube", desc: "Some 5 níveis de estrutura (estádio, lanchonete e loja)", icon: "home", group: "Clube" },
+  { slug: "estadio-dos-sonhos", title: "Estádio dos sonhos", desc: "Leve uma estrutura ao nível máximo", icon: "home", group: "Clube" },
+  { slug: "fiel", title: "Fiel ao clube", desc: "Abra o baú 7 dias seguidos", icon: "clock", group: "Clube" },
+  { slug: "resenha", title: "Resenha", desc: "Jogue um amistoso com um amigo", icon: "swap", group: "Clube" },
 ];
 
 export type AchievementDef = { metric: string; target: number; reward: number };

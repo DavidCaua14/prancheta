@@ -208,19 +208,27 @@ export function withRoundChanges(data: LeagueData, round: number, rows: ChangeRo
  * Cansaço: quem começa jogando muitas rodadas seguidas rende menos.
  * Vale só para ligas que começaram a partir de FATIGUE_SINCE (as antigas
  * não podem mudar de resultado). Até FATIGUE_FREE jogos seguidos como
- * titular, nada; a partir do próximo, -2% por jogo, até -8%. Uma rodada fora
+ * titular, nada; a partir do próximo, -1% por jogo, até -5%. Uma rodada fora
  * do time titular zera.
  */
 export const FATIGUE_SINCE = Date.parse("2026-11-30T03:00:00Z");
-export const FATIGUE_FREE = 2;
-export const FATIGUE_STEP = 0.02;
-export const FATIGUE_MAX = 0.08;
+export const FATIGUE_FREE = 3;
+export const FATIGUE_STEP = 0.01;
+export const FATIGUE_MAX = 0.05;
 
 export function fatigueOn(data: LeagueData) {
   return new Date(data.league.starts_at).getTime() >= FATIGUE_SINCE;
 }
 
-/** Perda de rendimento (0–0,08) para quem já começou `streak` rodadas seguidas antes desta. */
+/**
+ * Condição física para mostrar (barra de 30 a 100%): cai 10 pontos a cada jogo
+ * seguido como titular. A partir de 70% (FATIGUE_FREE jogos) o jogador já rende menos.
+ */
+export function condition(streak: number) {
+  return Math.max(30, 100 - 10 * streak);
+}
+
+/** Perda de rendimento (0–0,05) para quem já começou `streak` rodadas seguidas antes desta. */
 export function fatigueLoss(streak: number) {
   return Math.min(FATIGUE_MAX, FATIGUE_STEP * Math.max(0, streak - FATIGUE_FREE + 1));
 }

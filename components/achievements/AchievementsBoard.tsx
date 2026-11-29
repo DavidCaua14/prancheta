@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { GiftReveal } from "@/components/club/GiftReveal";
 import { Icon } from "@/components/ui/Icon";
+import { Medal } from "./Medal";
 import { claimAchievement, loadAchievements, type AchievementView } from "@/lib/achievements";
 import { getMyClub, getSession, type Club } from "@/lib/club/api";
 
@@ -98,13 +99,7 @@ export function AchievementsBoard() {
                         a.claimed ? "bg-[var(--paper)] text-[var(--ink)]" : ready ? "bg-[var(--sun)] text-[var(--ink)]" : "bg-[var(--night-2)] text-white"
                       }`}
                     >
-                      <span
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[var(--ink)] ${
-                          a.claimed ? "bg-[var(--grass)]" : ready ? "bg-white" : "bg-white/10 text-white/50"
-                        }`}
-                      >
-                        <Icon name={a.claimed ? "check" : a.icon} className="h-6 w-6" />
-                      </span>
+                      <Medal slug={a.slug} icon={a.icon} group={a.group} locked={!a.claimed && !ready} className="h-14 w-14" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-extrabold leading-tight">{a.title}</span>
                         <span className={`block text-xs leading-snug ${a.claimed || ready ? "opacity-75" : "text-white/65"}`}>{a.desc}</span>
@@ -144,6 +139,7 @@ export function AchievementsBoard() {
           title={reveal.a.title}
           note={reveal.a.desc}
           auctionLink={false}
+          badge={<Medal slug={reveal.a.slug} icon={reveal.a.icon} group={reveal.a.group} className="h-full w-full" />}
           onClose={() => setReveal(null)}
         />
       )}

@@ -452,12 +452,11 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                 {formation.name} · {POSTURES[lineup.posture].label} · OVR {ovr}
               </p>
               {tiredCount > 0 && (
-                <button type="button" onClick={goLineup} className="mt-2 flex w-full items-center gap-2 rounded-xl border-[3px] border-[var(--ink)] bg-[var(--orange)] px-3 py-2 text-left text-xs font-extrabold text-white shadow-[0_3px_0_var(--ink)]">
-                  <Icon name="warning" className="h-4 w-4 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    {tiredCount} {tiredCount === 1 ? "titular cansado" : "titulares cansados"} para a próxima rodada. Dê uma rodada de descanso a quem jogou muito.
+                <button type="button" onClick={goLineup} className="mx-auto mt-1 flex items-center gap-1 text-[0.7rem] font-bold text-white/55 hover:text-white/80">
+                  <span className="inline-block h-1.5 w-5 overflow-hidden rounded-full bg-white/15">
+                    <span className="block h-full w-2/3 rounded-full bg-[var(--sun-2)]" />
                   </span>
-                  <Icon name="chevron-right" className="h-4 w-4 shrink-0" />
+                  {tiredCount} {tiredCount === 1 ? "titular cansado" : "titulares cansados"} · ver escalação
                 </button>
               )}
             </Panel>

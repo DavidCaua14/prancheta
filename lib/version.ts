@@ -8,7 +8,8 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
 export const RELEASE_NOTES: string[] = [
   "Novo: clássico da rodada, com pontos em dobro no ranking e +100 moedas para quem vencer",
   "Novo: 20 conquistas com prêmios em moedas",
-  "Novo: cansaço dos jogadores; dê uma rodada de descanso a quem joga muito (ligas novas)",
+  "Novo: barrinha de condição física na escalação; quem joga muitas rodadas seguidas rende um pouco menos (ligas novas)",
+  "Novo: coleção de medalhas das suas conquistas no Meu clube",
   "Novo: baú diário com sequência (o 7º dia vale 300 moedas) e 3 missões por dia",
   "Novo: ao voltar, veja o que aconteceu enquanto você estava fora: jogos, tabela, leilão e moedas",
   "Novo: Prancheta Temporadas, o modo carreira grátis com clubes reais, em site próprio",

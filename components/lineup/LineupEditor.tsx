@@ -11,7 +11,7 @@ import type { Session } from "@supabase/supabase-js";
 import { MiniPitch } from "@/components/cards/MiniPitch";
 import { Icon } from "@/components/ui/Icon";
 import { getMyClub, getSession, saveLineup, type Club } from "@/lib/club/api";
-import { clockAt, fatigueLoss, fatigueOn, loadLeague, startStreaks, type LeagueData } from "@/lib/league/data";
+import { clockAt, condition, fatigueLoss, fatigueOn, loadLeague, startStreaks, type LeagueData } from "@/lib/league/data";
 import { serverNow } from "@/lib/time";
 import { decodeKit } from "@/lib/club/identity";
 import { POSITION_NAMES, type BaseCard } from "@/lib/cards/generate";
@@ -35,6 +35,22 @@ import {
 type Sel = { kind: "xi"; slot: number } | { kind: "bench"; card: number } | null;
 
 const FIT_TEXT = { ok: "text-[var(--grass-3)]", adapted: "text-[#a86d00]", bad: "text-[var(--red)]" };
+
+/** Condição física: cheia descansado, esvazia a cada jogo seguido como titular. */
+function EnergyBar({ streak }: { streak: number }) {
+  const pct = condition(streak);
+  const loss = Math.round(fatigueLoss(streak) * 100);
+  const color = pct >= 80 ? "bg-[var(--grass)]" : pct >= 60 ? "bg-[var(--sun-2)]" : "bg-[var(--orange)]";
+  const label = streak === 0 ? "Descansado" : `${streak} ${streak === 1 ? "jogo seguido" : "jogos seguidos"} como titular${loss ? ` · rende ${loss}% a menos` : ""}`;
+  return (
+    <span className="mt-0.5 flex items-center gap-1.5" title={label}>
+      <span className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--ink)]/15" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Condição física: ${label}`}>
+        <span className={`block h-full rounded-full transition-[width] ${color}`} style={{ width: `${pct}%` }} />
+      </span>
+      <span className="t-num text-[0.6rem] opacity-50">{pct}%</span>
+    </span>
+  );
+}
 
 /** Garante capitão e cobrador entre os titulares depois de uma troca. */
 function fixLeaders(l: Lineup, cards: BaseCard[]): Lineup {
@@ -391,16 +407,9 @@ export function LineupEditor() {
                       {c.position} · {lvl === "bad" ? "improvisado" : "adaptado"}
                     </span>
                   )}
-                  {tired && fatigueLoss(tired.get(idx) ?? 0) > 0 && (
-                    <span
-                      title={`${tired.get(idx)} jogos seguidos como titular`}
-                      className={`ml-1.5 rounded px-1 text-[0.6rem] font-extrabold uppercase ${fatigueLoss(tired.get(idx) ?? 0) >= 0.06 ? "bg-[var(--red)] text-white" : "bg-[var(--orange)] text-white"}`}
-                    >
-                      cansado −{Math.round(fatigueLoss(tired.get(idx) ?? 0) * 100)}%
-                    </span>
-                  )}
                   {idx === lineup.captain && <span className="ml-1 rounded bg-[var(--sky)] px-1 text-[0.6rem] font-extrabold">C</span>}
                   {idx === lineup.penalty && <span className="ml-1 rounded bg-[var(--hot)] px-1 text-[0.6rem] font-extrabold text-white">P</span>}
+                  {tired && <EnergyBar streak={tired.get(idx) ?? 0} />}
                 </td>
                 <td className="py-1.5 text-center text-xs opacity-70">{c.age}</td>
                 <td className={`t-num py-1.5 pr-3 text-right ${FIT_TEXT[lvl]}`}>{effective(c, s.role)}</td>
@@ -427,7 +436,7 @@ export function LineupEditor() {
                   {c.name}
                   <TierTag tier={c.tier} />
                   <span className="ml-1.5 text-xs font-semibold opacity-50">{POSITION_NAMES[c.position]}</span>
-                  {tired && <span className="ml-1.5 rounded bg-[var(--grass)] px-1 text-[0.6rem] font-extrabold uppercase">descansado</span>}
+                  {tired && <EnergyBar streak={tired.get(i) ?? 0} />}
                 </td>
                 <td className="py-1.5 text-center text-xs opacity-70">{c.age}</td>
                 <td className="t-num py-1.5 pr-3 text-right">{c.overall}</td>
@@ -437,9 +446,14 @@ export function LineupEditor() {
         </tbody>
       </table>
       {tired && (
-        <p className="border-t-[3px] border-[var(--ink)] bg-[var(--cream)] px-3 py-2 text-xs font-semibold leading-snug">
-          <b>Cansaço:</b> a partir do 3º jogo seguido como titular, o jogador rende 2% a menos por jogo (até 8%). Uma rodada no banco e ele volta
-          inteiro. Vale para a próxima rodada.
+        <p className="flex items-center gap-2 border-t-[3px] border-[var(--ink)] bg-[var(--cream)] px-3 py-2 text-xs font-semibold leading-snug">
+          <span className="inline-block h-2 w-8 shrink-0 overflow-hidden rounded-full bg-[var(--ink)]/15">
+            <span className="block h-full w-[70%] rounded-full bg-[var(--sun-2)]" />
+          </span>
+          <span>
+            <b>Condição física:</b> a barra esvazia a cada jogo seguido como titular. Do amarelo para baixo, o jogador rende um pouco menos. Uma
+            rodada no banco e ela enche de novo.
+          </span>
         </p>
       )}
     </div>

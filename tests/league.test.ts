@@ -128,9 +128,11 @@ function dataAt(startMs: number, clubs: import("@/lib/league/core").LeagueClub[]
   return buildLeagueData({ league: lg, rounds, clubs, logs, changes: [] });
 }
 
-test("cansaço: até 2 jogos seguidos nada; depois -2% por jogo, até -8%", async () => {
-  const { fatigueLoss } = await import("@/lib/league/core");
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map((s) => Math.round(fatigueLoss(s) * 100)), [0, 0, 2, 4, 6, 8, 8]);
+test("cansaço: até 3 jogos seguidos nada; depois -1% por jogo, até -5%", async () => {
+  const { fatigueLoss, condition } = await import("@/lib/league/core");
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 7, 12].map((s) => Math.round(fatigueLoss(s) * 100)), [0, 0, 0, 1, 2, 3, 5, 5]);
+  // barra: cheia descansado, cai 10 por jogo seguido; perde rendimento a partir de 70%
+  assert.deepEqual([0, 2, 3, 9].map(condition), [100, 80, 70, 30]);
 });
 
 test("cansaço só vale para ligas novas: ligas antigas não mudam de resultado", async () => {

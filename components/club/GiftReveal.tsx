@@ -24,6 +24,7 @@ export function GiftReveal({
   title = "Bolada no caixa!",
   note = "Dá para um lance forte numa carta boa do leilão. Monte o time dos sonhos!",
   auctionLink = true,
+  badge,
 }: {
   amount: number;
   clubName: string;
@@ -32,6 +33,8 @@ export function GiftReveal({
   title?: string;
   note?: string;
   auctionLink?: boolean;
+  /** no lugar da moeda (ex.: a medalha da conquista) */
+  badge?: React.ReactNode;
 }) {
   const [shown, setShown] = useState(0);
   // a sede redesenha a cada segundo (relógio): o contador não pode recomeçar a cada vez
@@ -80,9 +83,13 @@ export function GiftReveal({
           {title}
         </h2>
 
-        <div className="win-card relative mt-5 flex h-36 w-36 items-center justify-center rounded-full border-[4px] border-[var(--ink)] bg-[var(--sun)] shadow-[0_6px_0_var(--ink)] [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">
-          <ArtImg name="icon-moeda" className="h-24 w-24 object-contain drop-shadow-[0_3px_0_var(--ink)] [@media(max-height:700px)]:h-16 [@media(max-height:700px)]:w-16" fallback={<Icon name="star" className="h-20 w-20 text-[var(--ink)]" />} />
-        </div>
+        {badge ? (
+          <div className="win-card relative mt-5 h-40 w-40 [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">{badge}</div>
+        ) : (
+          <div className="win-card relative mt-5 flex h-36 w-36 items-center justify-center rounded-full border-[4px] border-[var(--ink)] bg-[var(--sun)] shadow-[0_6px_0_var(--ink)] [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">
+            <ArtImg name="icon-moeda" className="h-24 w-24 object-contain drop-shadow-[0_3px_0_var(--ink)] [@media(max-height:700px)]:h-16 [@media(max-height:700px)]:w-16" fallback={<Icon name="star" className="h-20 w-20 text-[var(--ink)]" />} />
+          </div>
+        )}
 
         <div className="win-up mt-6 w-full rounded-[20px] border-[3px] border-[var(--ink)] bg-[var(--paper)] p-3 text-[var(--ink)] shadow-[0_5px_0_var(--ink)]" style={{ animationDelay: "0.45s" }}>
           <p className="text-xs font-extrabold uppercase tracking-wider opacity-60">Caiu na conta do {clubName}</p>

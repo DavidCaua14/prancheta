@@ -240,3 +240,36 @@ por cima, na parte de baixo). Deixe o terço de baixo mais calmo e escuro.
 | `event-muralha.png` | Semana da Muralha | `Wide banner scene: a heroic goalkeeper in a sky blue kit making a full-stretch diving save, a wall of defenders in purple linking arms like a brick wall in front of the goal, the ball bouncing off, cool blue and purple night stadium lights. No text.` |
 | `event-maratona.png` | Maratona da Bola | `Wide banner scene: a group of cartoon players in green kits running together across a long winding street-football course through a Brazilian neighborhood, a big clock in the sky, footballs bouncing, morning sunshine and blue sky. No text.` |
 | `event-titulo.png` | Rumo ao Título | `Wide banner scene: a team in yellow kits lifting a giant golden trophy on a stage, gold confetti raining down, fireworks and floodlights in a packed night stadium, pink and gold glow, triumphant mood. No text.` |
+
+
+---
+
+## Medalhas das conquistas — 512 × 512, fundo transparente
+
+Aparecem em **Conquistas** e na **Coleção de conquistas** (Meu clube). Até a arte chegar, o jogo desenha uma medalha
+provisória com a mesma ideia. Mantenha **o mesmo formato de medalha em todas** (só muda o desenho do centro e a cor da
+fita por grupo: verde = Em campo, roxo/rosa = Temporadas, azul = Clube). Gere todas na mesma sessão. A medalha
+bloqueada é a mesma imagem em cinza (o jogo aplica), não precisa de arquivo extra.
+
+| Arquivo | Grupo | Prompt (depois do estilo base) |
+| --- | --- | --- |
+| `ach-estreia.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows a referee whistle with a small motion burst, first-game feeling. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-primeira-vitoria.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows a single shiny golden star with a small football. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-embalado.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows three golden stars in a row with speed lines, a winning streak. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-maquina.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows a golden football trophy with a small gear behind it, unstoppable winning machine. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-artilharia.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows a football hitting the back of a net with a bolt-shaped burst, goal. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-chuva-de-gols.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows several footballs falling like rain into a goal net, many goals. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-goleada.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows a football with a big lightning bolt, a crushing win. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-muralha.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows a brick wall shaped like a shield with a football bouncing off it, clean sheet. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-classico.png` | Em campo | `Round golden achievement medal hanging from a green ribbon with dark green stripe, thick outline, the medal face shows two crossed football scarves in green and pink with a small football between them, rivalry derby. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-acesso.png` | Temporadas | `Round golden achievement medal hanging from a purple and hot pink ribbon, thick outline, the medal face shows an upward arrow made of stairs with a small football on top, promotion. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-campeao.png` | Temporadas | `Round golden achievement medal hanging from a purple and hot pink ribbon, thick outline, the medal face shows a classic golden league trophy with laurel leaves, champion. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-elite.png` | Temporadas | `Round golden achievement medal hanging from a purple and hot pink ribbon, thick outline, the medal face shows a golden trophy with four small stars above it, top division. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-lenda.png` | Temporadas | `Round golden achievement medal hanging from a purple and hot pink ribbon, thick outline, the medal face shows a crowned football with a big shining star behind it, legend. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-rei-da-copa.png` | Temporadas | `Round golden achievement medal hanging from a purple and hot pink ribbon, thick outline, the medal face shows a golden cup trophy wearing a small crown, cup king. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-primeiro-arremate.png` | Clube | `Round golden achievement medal hanging from a sky blue ribbon with darker blue stripe, thick outline, the medal face shows an auction gavel striking with one football trading card, first auction win. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-colecionador.png` | Clube | `Round golden achievement medal hanging from a sky blue ribbon with darker blue stripe, thick outline, the medal face shows a fanned hand of five football trading cards with golden frames, collector. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-obras.png` | Clube | `Round golden achievement medal hanging from a sky blue ribbon with darker blue stripe, thick outline, the medal face shows a small football stadium with a construction crane and a hard hat, club building works. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-estadio-dos-sonhos.png` | Clube | `Round golden achievement medal hanging from a sky blue ribbon with darker blue stripe, thick outline, the medal face shows a huge glowing football stadium with floodlights and fireworks, dream stadium. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-fiel.png` | Clube | `Round golden achievement medal hanging from a sky blue ribbon with darker blue stripe, thick outline, the medal face shows a small treasure chest with a calendar page showing seven tally marks, daily loyalty. Front view, centered, bold simple shapes readable at 56 px.` |
+| `ach-resenha.png` | Clube | `Round golden achievement medal hanging from a sky blue ribbon with darker blue stripe, thick outline, the medal face shows two hands doing a high five with a small football and confetti, friendly match with friends. Front view, centered, bold simple shapes readable at 56 px.` |
