@@ -139,3 +139,7 @@ export async function forceClose(kind: "liga" | "copa", id: number) {
   await call("admin_note", { p_action: `fechar ${kind}`, p_detail: { id, ok: !error } }).catch(() => {});
   if (error) throw error;
 }
+
+export type ClientError = { id: number; at: string; path: string | null; message: string; stack: string | null; ua: string | null; user_id: string | null; email: string | null; name: string | null };
+export const loadErrors = () => call<ClientError[]>("admin_errors", { p_limit: 300 });
+export const clearErrors = () => call<void>("admin_clear_errors");

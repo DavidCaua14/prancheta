@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Bungee } from "next/font/google";
+import { ErrorReporter } from "@/components/system/ErrorReporter";
 import { PresencePing } from "@/components/system/PresencePing";
 import { UpdateWatcher } from "@/components/system/UpdateWatcher";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <UpdateWatcher />
         <PresencePing />
+        <ErrorReporter />
       </body>
     </html>
   );

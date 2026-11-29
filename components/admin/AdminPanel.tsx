@@ -7,6 +7,9 @@ import { CrestSvg } from "@/components/club/CrestSvg";
 import { Icon } from "@/components/ui/Icon";
 import {
   checkAdmin,
+  clearErrors,
+  loadErrors,
+  type ClientError,
   forceClose,
   grantCoins,
   loadCompetitions,
@@ -164,12 +167,13 @@ function DayBars({ data, pick, label }: { data: DayPoint[]; pick: (d: DayPoint) 
 
 /* ---------------------------------------------------------------- tela */
 
-type Tab = "geral" | "online" | "usuarios" | "competicoes" | "registro";
+type Tab = "geral" | "online" | "usuarios" | "competicoes" | "erros" | "registro";
 const TABS: [Tab, string][] = [
   ["geral", "Visão geral"],
   ["online", "Online"],
   ["usuarios", "Usuários"],
   ["competicoes", "Competições"],
+  ["erros", "Erros"],
   ["registro", "Registro"],
 ];
 
@@ -252,6 +256,7 @@ export function AdminPanel() {
         {tab === "online" && <OnlineTab onOpen={setOpen} onCount={setOnlineCount} />}
         {tab === "usuarios" && <UsersTab onOpen={setOpen} />}
         {tab === "competicoes" && <CompetitionsTab />}
+        {tab === "erros" && <ErrorsTab onOpen={setOpen} />}
         {tab === "registro" && <LogTab onOpen={setOpen} />}
       </div>
 
@@ -1081,6 +1086,121 @@ function CompetitionsTab() {
         )}
       </Panel>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ erros */
+
+/** Aparelho e navegador legíveis a partir do user agent. */
+function device(ua: string | null) {
+  if (!ua) return "—";
+  const os = /iPhone|iPad/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "Outro";
+  const br = /FBAN|FBAV|Instagram/.test(ua)
+    ? "app do Instagram/Facebook"
+    : /WhatsApp/.test(ua)
+      ? "app do WhatsApp"
+      : /SamsungBrowser/.test(ua)
+        ? "Samsung Internet"
+        : /EdgA?\//.test(ua)
+          ? "Edge"
+          : /OPR\/|Opera/.test(ua)
+            ? "Opera"
+            : /CriOS|Chrome\//.test(ua)
+              ? "Chrome"
+              : /FxiOS|Firefox\//.test(ua)
+                ? "Firefox"
+                : /Safari\//.test(ua)
+                  ? "Safari"
+                  : "outro navegador";
+  return `${os} · ${br}`;
+}
+
+function ErrorsTab({ onOpen }: { onOpen: (id: string) => void }) {
+  const { data, error, at, reload } = usePoll<ClientError[]>(loadErrors, 60_000);
+  const [open, setOpen] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!data) return <Loading error={error} />;
+  // agrupa a mesma mensagem (o mesmo defeito em vários aparelhos)
+  const groups = Object.values(
+    data.reduce<Record<string, { msg: string; list: ClientError[] }>>((m, e) => {
+      const k = e.message;
+      (m[k] ??= { msg: k, list: [] }).list.push(e);
+      return m;
+    }, {}),
+  ).sort((a, b) => b.list.length - a.list.length);
+
+  return (
+    <Panel
+      title={`Erros nos aparelhos · ${data.length}`}
+      right={
+        <span className="flex gap-2">
+          <Refresh at={at} onClick={() => void reload()} />
+          {data.length > 0 && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                if (!window.confirm("Apagar a lista de erros? Faça isso depois de corrigir.")) return;
+                setBusy(true);
+                await clearErrors().catch(() => {});
+                await reload();
+                setBusy(false);
+              }}
+              className="rounded-lg bg-white/10 px-2 py-1 text-xs font-extrabold text-white/80 hover:bg-white/15"
+            >
+              Limpar
+            </button>
+          )}
+        </span>
+      }
+      className="!pb-0"
+    >
+      {data.length === 0 ? (
+        <p className="pb-4 text-sm text-white/70">Nenhum erro registrado. Quando a tela de algum técnico der erro (ou ficar em branco), ele aparece aqui com o aparelho e o navegador.</p>
+      ) : (
+        <ul className="-mx-4">
+          {groups.map((g, gi) => {
+            const last = g.list[0];
+            const people = new Set(g.list.map((e) => e.user_id)).size;
+            return (
+              <li key={gi} className="border-t border-white/10 px-4 py-3">
+                <button type="button" onClick={() => setOpen(open === gi ? null : gi)} className="flex w-full items-start gap-3 text-left">
+                  <span className="t-num mt-0.5 shrink-0 rounded-lg bg-[var(--red)] px-2 py-0.5 text-sm">{g.list.length}×</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-mono text-xs font-bold text-white">{g.msg}</span>
+                    <span className="mt-0.5 block text-xs text-white/60">
+                      {people} {people === 1 ? "técnico" : "técnicos"} · último {ago(last.at)} em {last.path ?? "—"} · {device(last.ua)}
+                    </span>
+                  </span>
+                  <Icon name="chevron-right" className={`mt-1 h-4 w-4 shrink-0 text-white/50 transition-transform ${open === gi ? "rotate-90" : ""}`} />
+                </button>
+                {open === gi && (
+                  <div className="mt-2 space-y-2 pl-11">
+                    {last.stack && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/30 p-2 text-[0.65rem] text-white/70">{last.stack}</pre>}
+                    <ul className="space-y-1 text-xs">
+                      {g.list.slice(0, 20).map((e) => (
+                        <li key={e.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg bg-white/5 px-2 py-1">
+                          <span className="t-num text-white/60">{dt(e.at)}</span>
+                          {e.user_id ? (
+                            <button type="button" onClick={() => onOpen(e.user_id!)} className="font-extrabold text-[var(--sun)] hover:underline">
+                              {e.name ?? e.email ?? "técnico"}
+                            </button>
+                          ) : (
+                            <span>—</span>
+                          )}
+                          <span className="text-white/60">{e.path}</span>
+                          <span className="text-white/60">· {device(e.ua)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Panel>
   );
 }
 

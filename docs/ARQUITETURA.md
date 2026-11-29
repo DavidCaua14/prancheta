@@ -573,10 +573,20 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 - **Abas**: visão geral (`admin_overview`: usuários, ativos, retenção, cadastros/ativos por dia, economia, atividade
   em 24 h, clubes por divisão, saúde — ligas/copas atrasadas com botão de fechar, rodadas sem pontuação, tamanho do
   banco), online (`admin_online`), usuários (`admin_users` com busca/ordem/paginação e ficha `admin_user`),
-  competições (`admin_competitions`) e registro (`admin_log_list`).
+  competições (`admin_competitions`), erros (`admin_errors`) e registro (`admin_log_list`).
 - **Ações** (todas com motivo e gravadas em `admin_log`): dar/tirar moedas (`admin_grant_coins`, nunca fica negativo),
   renomear clube (`admin_rename_club`), bloquear/desbloquear conta (`admin_ban`: `auth.users.banned_until`, derruba as
   sessões; não bloqueia admin nem a si mesmo) e fechar liga/copa atrasada (Edge Functions de sempre + `admin_note`).
+
+### Erros nos aparelhos (`0044_client_errors.sql`, `lib/errors.ts`)
+
+- `ErrorReporter` (no layout) escuta erros de código, promessas rejeitadas com `Error` e arquivos do site (`/_next/`)
+  que não carregaram; `app/error.tsx` também reporta. Só com sessão, sem ruído (extensões, ResizeObserver, abortos),
+  no máximo 5 por aba e sem repetir a mesma mensagem.
+- `report_error(tela, mensagem, pilha, navegador)` grava em `client_errors` (textos cortados), no máximo 10 por técnico
+  por hora, e a tabela guarda só os últimos 300 — leve mesmo com um defeito em massa. O app não lê a tabela.
+- Aba **Erros** do painel agrupa por mensagem (quantas vezes, quantos técnicos, última tela, aparelho/navegador, pilha)
+  e tem **Limpar** (`admin_clear_errors`, anotado no registro) para usar depois de corrigir.
 
 ## Presentes (`0039_welcome_gift.sql`)
 

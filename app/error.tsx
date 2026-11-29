@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import { reportError } from "@/lib/errors";
 
 /**
  * Tela de erro do jogo (em vez de página em branco). Mostra a mensagem do erro
@@ -14,6 +15,7 @@ export default function GameError({ error, retry }: { error: unknown; retry: () 
 
   useEffect(() => {
     console.error(err);
+    void reportError(`${err.name}: ${err.message}`, err.stack ?? "");
     if (!chunk) return;
     try {
       if (sessionStorage.getItem("prancheta:recarregou") === location.pathname) return;
