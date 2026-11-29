@@ -11,6 +11,8 @@ import type { Session } from "@supabase/supabase-js";
 import { MiniPitch } from "@/components/cards/MiniPitch";
 import { Icon } from "@/components/ui/Icon";
 import { getMyClub, getSession, saveLineup, type Club } from "@/lib/club/api";
+import { clockAt, fatigueLoss, fatigueOn, loadLeague, startStreaks, type LeagueData } from "@/lib/league/data";
+import { serverNow } from "@/lib/time";
 import { decodeKit } from "@/lib/club/identity";
 import { POSITION_NAMES, type BaseCard } from "@/lib/cards/generate";
 import { clubCards } from "@/lib/cards/squad";
@@ -146,6 +148,25 @@ export function LineupEditor() {
   }, [router]);
 
   const cards = useMemo(() => (club ? clubCards(club.id, club.squad, club.xp, club.won) : []), [club]);
+
+  // cansaço: jogos seguidos como titular antes da próxima rodada (só ligas novas)
+  const [league, setLeague] = useState<LeagueData | null>(null);
+  useEffect(() => {
+    if (!club?.league_id) return;
+    let stop = false;
+    loadLeague(club.league_id)
+      .then((d) => !stop && setLeague(d))
+      .catch(() => {});
+    return () => {
+      stop = true;
+    };
+  }, [club?.league_id]);
+  const tired = useMemo(() => {
+    if (!league || !club || club.league_slot === null || !fatigueOn(league) || !cards.length) return null;
+    const next = clockAt(league, serverNow()).next;
+    if (!next) return null;
+    return startStreaks(league, club.league_slot, next, cards.map((_, i) => i));
+  }, [league, club, cards]);
   const savedCode = useMemo(() => (club && cards.length ? encodeLineup(lineupFor(club.lineup, cards)) : ""), [club, cards]);
 
   useEffect(() => {
@@ -370,6 +391,14 @@ export function LineupEditor() {
                       {c.position} · {lvl === "bad" ? "improvisado" : "adaptado"}
                     </span>
                   )}
+                  {tired && fatigueLoss(tired.get(idx) ?? 0) > 0 && (
+                    <span
+                      title={`${tired.get(idx)} jogos seguidos como titular`}
+                      className={`ml-1.5 rounded px-1 text-[0.6rem] font-extrabold uppercase ${fatigueLoss(tired.get(idx) ?? 0) >= 0.06 ? "bg-[var(--red)] text-white" : "bg-[var(--orange)] text-white"}`}
+                    >
+                      cansado −{Math.round(fatigueLoss(tired.get(idx) ?? 0) * 100)}%
+                    </span>
+                  )}
                   {idx === lineup.captain && <span className="ml-1 rounded bg-[var(--sky)] px-1 text-[0.6rem] font-extrabold">C</span>}
                   {idx === lineup.penalty && <span className="ml-1 rounded bg-[var(--hot)] px-1 text-[0.6rem] font-extrabold text-white">P</span>}
                 </td>
@@ -398,6 +427,7 @@ export function LineupEditor() {
                   {c.name}
                   <TierTag tier={c.tier} />
                   <span className="ml-1.5 text-xs font-semibold opacity-50">{POSITION_NAMES[c.position]}</span>
+                  {tired && <span className="ml-1.5 rounded bg-[var(--grass)] px-1 text-[0.6rem] font-extrabold uppercase">descansado</span>}
                 </td>
                 <td className="py-1.5 text-center text-xs opacity-70">{c.age}</td>
                 <td className="t-num py-1.5 pr-3 text-right">{c.overall}</td>
@@ -406,6 +436,12 @@ export function LineupEditor() {
           })}
         </tbody>
       </table>
+      {tired && (
+        <p className="border-t-[3px] border-[var(--ink)] bg-[var(--cream)] px-3 py-2 text-xs font-semibold leading-snug">
+          <b>Cansaço:</b> a partir do 3º jogo seguido como titular, o jogador rende 2% a menos por jogo (até 8%). Uma rodada no banco e ele volta
+          inteiro. Vale para a próxima rodada.
+        </p>
+      )}
     </div>
   );
 

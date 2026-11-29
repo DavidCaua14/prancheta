@@ -28,6 +28,9 @@ import { ClubTab } from "./ClubTab";
 import { RankingTeaser } from "@/components/ranking/RankingTeaser";
 import { TemporadasTeaser } from "@/components/tp/TemporadasTeaser";
 import { AwayCard } from "@/components/daily/AwayCard";
+import { derbyIndex, fatigueLoss, fatigueOn, startStreaks } from "@/lib/league/core";
+import { DERBY_COINS } from "@/lib/scoring";
+import { AchievementsTeaser } from "@/components/achievements/AchievementsTeaser";
 import { DailyPanel } from "@/components/daily/DailyPanel";
 import { claimGifts, collectHomeIncome } from "@/lib/club/structure";
 import { GiftReveal } from "@/components/club/GiftReveal";
@@ -235,6 +238,9 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
   const crest = decodeCrest(club.crest);
   const kit = decodeKit(club.kit);
   const lineup = lineupFor(club.lineup, cards);
+  // cansaço dos titulares para a próxima rodada (só ligas novas)
+  const nextRound = league && fatigueOn(league) && club.league_slot !== null ? clockAt(league, now).next : null;
+  const tiredCount = nextRound && league ? [...startStreaks(league, club.league_slot!, nextRound, lineup.xi).values()].filter((s) => fatigueLoss(s) > 0).length : 0;
   const formation = FORMATIONS[lineup.formation];
   const xiCards = lineup.xi.map((i) => cards[i]);
   const benchCards = cards.filter((_, i) => !lineup.xi.includes(i));
@@ -358,6 +364,11 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                           {div.name} · Rodada {m.round}/{leagueInfo.total}
                         </span>
                       </div>
+                      {league && derbyIndex(league, m.round) === m.index && (
+                        <p className="mt-3 flex items-center justify-center gap-1.5 rounded-xl border-[3px] border-[var(--ink)] bg-[var(--hot)] px-3 py-1.5 text-center text-xs font-extrabold text-white shadow-[0_3px_0_var(--ink)]">
+                          <Icon name="swap" className="h-4 w-4 shrink-0" /> Clássico da rodada: pontos em dobro no ranking e +{DERBY_COINS} moedas se vencer
+                        </p>
+                      )}
                       <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                         {[m.home, null, m.away].map((t, k) =>
                           t ? (
@@ -417,6 +428,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                 ))}
               </div>
               <RankingTeaser />
+              <AchievementsTeaser />
               <TemporadasTeaser />
             </div>
 
@@ -439,6 +451,15 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
               <p className="mt-2 text-center text-xs font-bold text-white/60">
                 {formation.name} · {POSTURES[lineup.posture].label} · OVR {ovr}
               </p>
+              {tiredCount > 0 && (
+                <button type="button" onClick={goLineup} className="mt-2 flex w-full items-center gap-2 rounded-xl border-[3px] border-[var(--ink)] bg-[var(--orange)] px-3 py-2 text-left text-xs font-extrabold text-white shadow-[0_3px_0_var(--ink)]">
+                  <Icon name="warning" className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    {tiredCount} {tiredCount === 1 ? "titular cansado" : "titulares cansados"} para a próxima rodada. Dê uma rodada de descanso a quem jogou muito.
+                  </span>
+                  <Icon name="chevron-right" className="h-4 w-4 shrink-0" />
+                </button>
+              )}
             </Panel>
           </div>
         )}

@@ -200,6 +200,118 @@ export function withRoundChanges(data: LeagueData, round: number, rows: ChangeRo
   return next;
 }
 
+/* ------------------------------------------------------------------ */
+/* Cansaço                                                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Cansaço: quem começa jogando muitas rodadas seguidas rende menos.
+ * Vale só para ligas que começaram a partir de FATIGUE_SINCE (as antigas
+ * não podem mudar de resultado). Até FATIGUE_FREE jogos seguidos como
+ * titular, nada; a partir do próximo, -2% por jogo, até -8%. Uma rodada fora
+ * do time titular zera.
+ */
+export const FATIGUE_SINCE = Date.parse("2026-11-30T03:00:00Z");
+export const FATIGUE_FREE = 2;
+export const FATIGUE_STEP = 0.02;
+export const FATIGUE_MAX = 0.08;
+
+export function fatigueOn(data: LeagueData) {
+  return new Date(data.league.starts_at).getTime() >= FATIGUE_SINCE;
+}
+
+/** Perda de rendimento (0–0,08) para quem já começou `streak` rodadas seguidas antes desta. */
+export function fatigueLoss(streak: number) {
+  return Math.min(FATIGUE_MAX, FATIGUE_STEP * Math.max(0, streak - FATIGUE_FREE + 1));
+}
+
+const startersCache = new WeakMap<LeagueData, Map<string, { club?: string; xi: Set<number> }>>();
+
+/** Quem começou jogando na vaga `slot` na rodada `round` (e de qual clube era a vaga). */
+function startersAt(data: LeagueData, slot: number, round: number) {
+  let c = startersCache.get(data);
+  if (!c) {
+    c = new Map();
+    startersCache.set(data, c);
+  }
+  const key = `${slot}:${round}`;
+  let hit = c.get(key);
+  if (!hit) {
+    const team = teamAt(data, slot, round);
+    hit = { club: team.clubId, xi: new Set(lineupAt(data, team, data.kickoffs[round - 1]).xi) };
+    c.set(key, hit);
+  }
+  return hit;
+}
+
+/** Jogos seguidos como titular ANTES da rodada `round`, por carta do elenco da vaga. */
+export function startStreaks(data: LeagueData, slot: number, round: number, cards: number[]): Map<number, number> {
+  const club = teamAt(data, slot, round).clubId;
+  const out = new Map<number, number>();
+  for (const card of cards) {
+    let n = 0;
+    for (let k = round - 1; k >= 1; k--) {
+      const st = startersAt(data, slot, k);
+      if (st.club !== club || !st.xi.has(card)) break;
+      n++;
+    }
+    out.set(card, n);
+  }
+  return out;
+}
+
+/** Elenco com o cansaço aplicado nos titulares da rodada. */
+function tiredSquad(data: LeagueData, team: TeamView, lineup: Lineup, round: number): BaseCard[] {
+  const streaks = startStreaks(data, team.slot, round, lineup.xi);
+  if (![...streaks.values()].some((s) => fatigueLoss(s) > 0)) return team.squad;
+  return team.squad.map((c, i) => {
+    const loss = lineup.xi.includes(i) ? fatigueLoss(streaks.get(i) ?? 0) : 0;
+    if (!loss) return c;
+    const f = 1 - loss;
+    return { ...c, overall: Math.round(c.overall * f), stats: c.stats.map((st) => ({ ...st, value: Math.round(st.value * f) })) };
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Clássico da rodada                                                  */
+/* ------------------------------------------------------------------ */
+
+const derbyCache = new WeakMap<LeagueData, Map<number, number>>();
+
+/**
+ * O clássico da rodada: entre os jogos com mais técnicos reais, o dos
+ * times mais próximos na tabela antes do apito (empate: sorteio pela
+ * semente). Vale o dobro de pontos no ranking e bônus em moedas para quem vencer.
+ */
+export function derbyIndex(data: LeagueData, round: number): number {
+  let c = derbyCache.get(data);
+  if (!c) {
+    c = new Map();
+    derbyCache.set(data, c);
+  }
+  const hit = c.get(round);
+  if (hit !== undefined) return hit;
+  const fx = data.fixtures[round - 1] ?? [];
+  const humans = fx.map((f) => [f.home, f.away].filter((s) => !teamAt(data, s, round).bot).length);
+  const most = Math.max(0, ...humans);
+  // posição de cada vaga antes da rodada (tabela até o apito)
+  const table = round > 1 ? standings(data, data.kickoffs[round - 1] - 1) : [];
+  const pos = new Map(table.map((r, i) => [r.slot, i]));
+  let best = -1;
+  let bestKey = Number.POSITIVE_INFINITY;
+  fx.forEach((f, i) => {
+    if (humans[i] !== most) return;
+    const gap = Math.abs((pos.get(f.home) ?? 0) - (pos.get(f.away) ?? 0));
+    const key = gap * 1e10 + (hash32(`classico:${data.league.id}:r${round}:${i}`) % 1e9);
+    if (key < bestKey) {
+      bestKey = key;
+      best = i;
+    }
+  });
+  c.set(round, best);
+  return best;
+}
+
 export function matchAt(data: LeagueData, round: number, index: number): LeagueMatch {
   let cache = resultCache.get(data);
   if (!cache) {
@@ -215,7 +327,8 @@ export function matchAt(data: LeagueData, round: number, index: number): LeagueM
   const away = teamAt(data, f.away, round);
   const homeLineup = lineupAt(data, home, kickoff);
   const awayLineup = lineupAt(data, away, kickoff);
-  const input = (t: TeamView, lineup: Lineup): TeamInput => ({ name: t.name, short: t.tag, squad: t.squad, lineup, ai: true });
+  const tired = fatigueOn(data);
+  const input = (t: TeamView, lineup: Lineup): TeamInput => ({ name: t.name, short: t.tag, squad: tired ? tiredSquad(data, t, lineup, round) : t.squad, lineup, ai: true });
   const result = simulate({
     seed: hash32(`liga:${data.league.id}:r${round}:${f.home}-${f.away}`),
     home: input(home, homeLineup),

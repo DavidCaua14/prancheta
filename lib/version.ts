@@ -6,6 +6,9 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
  * de atualização obrigatória que os jogadores veem.
  */
 export const RELEASE_NOTES: string[] = [
+  "Novo: clássico da rodada, com pontos em dobro no ranking e +100 moedas para quem vencer",
+  "Novo: 20 conquistas com prêmios em moedas",
+  "Novo: cansaço dos jogadores; dê uma rodada de descanso a quem joga muito (ligas novas)",
   "Novo: baú diário com sequência (o 7º dia vale 300 moedas) e 3 missões por dia",
   "Novo: ao voltar, veja o que aconteceu enquanto você estava fora: jogos, tabela, leilão e moedas",
   "Novo: Prancheta Temporadas, o modo carreira grátis com clubes reais, em site próprio",

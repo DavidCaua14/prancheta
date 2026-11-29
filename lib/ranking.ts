@@ -33,7 +33,7 @@ export async function loadRanking(week: boolean, limit = 50): Promise<RankRow[]>
 }
 
 /** Resultado gravado de um jogo (match_points). */
-export type MatchPointsRow = { kind: 0 | 1; tier: number; result: 0 | 1 | 2; gf: number; ga: number; big_win: boolean; advanced: boolean };
+export type MatchPointsRow = { kind: 0 | 1; tier: number; result: 0 | 1 | 2; gf: number; ga: number; big_win: boolean; advanced: boolean; derby?: boolean };
 
 /** Pontos de um jogo no ranking, com a conta para mostrar (espelho de ranking() em 0030_match_points.sql). */
 export function matchRankPoints(r: MatchPointsRow): { total: number; parts: { label: string; pts: number }[]; mult: number } {
@@ -42,6 +42,8 @@ export function matchRankPoints(r: MatchPointsRow): { total: number; parts: { la
     if (r.result === 2) parts.push({ label: "Vitória", pts: RANK_POINTS.win });
     else if (r.result === 1) parts.push({ label: "Empate", pts: RANK_POINTS.draw });
     if (r.big_win) parts.push({ label: "Goleada", pts: RANK_POINTS.bigWin });
+    // clássico da rodada: tudo em dobro
+    if (r.derby && parts.length) parts.push({ label: "Clássico", pts: parts.reduce((t, p) => t + p.pts, 0) });
   } else if (r.advanced) {
     parts.push({ label: "Passou de fase", pts: RANK_POINTS.cupRound });
   }
@@ -53,7 +55,7 @@ export function matchRankPoints(r: MatchPointsRow): { total: number; parts: { la
 export async function loadMatchPoints(clubId: string, kind: 0 | 1, ref: number, round: number): Promise<MatchPointsRow | null> {
   const { data } = await supabase()
     .from("match_points")
-    .select("kind,tier,result,gf,ga,big_win,advanced")
+    .select("kind,tier,result,gf,ga,big_win,advanced,derby")
     .eq("club_id", clubId)
     .eq("kind", kind)
     .eq("ref_id", ref)

@@ -600,3 +600,18 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 - **Enquanto você estava fora:** o aparelho guarda a foto da última visita (`prancheta:visita:<clube>`: hora, posição,
   moedas, lotes em que deu lance). Fora há 1 h ou mais, a sede faz uma consulta (`away_summary`) e mostra jogos,
   mudança na tabela, lotes ganhos/perdidos, renda em casa e moedas.
+
+## Clássico, cansaço e conquistas (`0041_derby_fatigue.sql`, `0042_achievements.sql`)
+
+- **Clássico da rodada** (`derbyIndex` em `lib/league/core.ts`): entre os jogos com mais técnicos reais, o dos times
+  mais próximos na tabela antes do apito (empate: sorteio pela semente). `leagueRoundPoints` marca `derby`;
+  `record_rounds` grava em `match_points.derby` e paga +100 moedas a quem vence (uma vez: a rodada só é gravada uma
+  vez); `club_scores` conta o jogo em dobro; `matchRankPoints` mostra a parte "Clássico".
+- **Cansaço** (`FATIGUE_*`, `startStreaks`, `tiredSquad`): só ligas que começaram a partir de `FATIGUE_SINCE`
+  (as antigas não mudam de resultado). Até 2 jogos seguidos como titular, nada; depois −2% por jogo, até −8%, nos
+  números de quem começa jogando; uma rodada fora do time titular zera. Sai das escalações já gravadas: nada novo no
+  banco. Aparece na Escalação (selos "cansado −x%" / "descansado") e na sede (aviso no Time titular).
+  As Edge Functions foram republicadas com o código novo (close-league v22, close-cup v14, score-round v3).
+- **Conquistas** (`/conquistas`, `lib/achievements.ts`): 20 conquistas com prêmio (~4.400 moedas no total, uma vez
+  cada). Progresso em `achievement_stats` (match_points, club_seasons, cup_entries, auction_lots, friendlies, clubs);
+  resgatadas em `clubs.achievements` (bits; o app não altera). Textos e ícones no app, na mesma ordem do SQL.

@@ -9,6 +9,7 @@ import {
   clockAt,
   fmtCountdown,
   fmtKickoff,
+  derbyIndex,
   matchAt,
   matchDone,
   standings,
@@ -34,7 +35,7 @@ export function scoreAt(m: LeagueMatch, now: number): { score: [number, number];
   return { score: last ? last.score : [0, 0], status: "vivo", clock: last ? clockText(last) : "0'" };
 }
 
-function MatchRow({ m, now, mySlot }: { m: LeagueMatch; now: number; mySlot: number | null }) {
+function MatchRow({ m, now, mySlot, derby = false }: { m: LeagueMatch; now: number; mySlot: number | null; derby?: boolean }) {
   const s = scoreAt(m, now);
   const mine = m.home.slot === mySlot || m.away.slot === mySlot;
   return (
@@ -47,6 +48,7 @@ function MatchRow({ m, now, mySlot }: { m: LeagueMatch; now: number; mySlot: num
         <CrestSvg crest={m.home.crest} tag={m.home.tag} className="h-8 w-7 shrink-0" />
       </span>
       <span className="flex w-16 flex-col items-center">
+        {derby && <span className="mb-0.5 rounded bg-[var(--hot)] px-1 text-[0.55rem] font-extrabold uppercase leading-tight text-white">Clássico</span>}
         <span className={`t-num rounded-md px-2 text-base leading-tight ${s.status === "vivo" ? "bg-[var(--red)] text-white" : s.status === "fim" ? "bg-[var(--ink)] text-white" : "text-[var(--ink)]/50"}`}>
           {s.status === "antes" ? "×" : `${s.score[0]}-${s.score[1]}`}
         </span>
@@ -319,7 +321,7 @@ export function LeagueHub() {
               </button>
             </div>
             {data.fixtures[shownRound - 1].map((_, i) => (
-              <MatchRow key={i} m={matchAt(data, shownRound, i)} now={now} mySlot={mySlot} />
+              <MatchRow key={i} m={matchAt(data, shownRound, i)} now={now} mySlot={mySlot} derby={derbyIndex(data, shownRound) === i} />
             ))}
           </Panel>
         )}

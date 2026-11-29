@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LiveMatch } from "@/components/match/LiveMatch";
 import { HomeIncomeCard } from "@/components/club/HomeIncomeCard";
 import { RankingPointsCard } from "@/components/ranking/RankingPointsCard";
-import { matchAt, refreshChanges, sendChange } from "@/lib/league/data";
+import { derbyIndex, matchAt, refreshChanges, sendChange } from "@/lib/league/data";
 import { divisionInfo } from "@/lib/league/divisions";
 import { useLeague } from "@/lib/league/useLeague";
 
@@ -38,7 +38,7 @@ export function LeagueMatchView() {
       clubId={club.id}
       m={m}
       changes={data.changes}
-      title={`${divisionInfo(data.league.division).name} · Rodada ${m.round}`}
+      title={`${divisionInfo(data.league.division).name} · Rodada ${m.round}${derbyIndex(data, m.round) === m.index ? " · Clássico" : ""}`}
       backHref="/liga?aba=rodadas"
       after={
         m.home.clubId === club.id || m.away.clubId === club.id ? (

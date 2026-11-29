@@ -119,3 +119,65 @@ test("reler mudanças iguais não recalcula o jogo ao vivo (mesmo objeto); mudan
   assert.notEqual(withRoundChanges(d1, 3, [...rows, { round: 3, club_id: "a", tick: 44, change: "t2" }]), d1);
   assert.notEqual(withRoundChanges(d1, 3, []), d1);
 });
+
+/* ------------------------------------------------- cansaço e clássico */
+
+function dataAt(startMs: number, clubs: import("@/lib/league/core").LeagueClub[] = [], logs: import("@/lib/league/core").LogRow[] = []) {
+  const lg = { ...league(41, 0), starts_at: new Date(startMs).toISOString(), ends_at: new Date(startMs + 40 * 3600_000).toISOString() };
+  const rounds = Array.from({ length: 18 }, (_, i) => ({ round: i + 1, kickoff: new Date(startMs + i * 7200_000).toISOString() }));
+  return buildLeagueData({ league: lg, rounds, clubs, logs, changes: [] });
+}
+
+test("cansaço: até 2 jogos seguidos nada; depois -2% por jogo, até -8%", async () => {
+  const { fatigueLoss } = await import("@/lib/league/core");
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map((s) => Math.round(fatigueLoss(s) * 100)), [0, 0, 2, 4, 6, 8, 8]);
+});
+
+test("cansaço só vale para ligas novas: ligas antigas não mudam de resultado", async () => {
+  const { FATIGUE_SINCE, matchAt, startStreaks } = await import("@/lib/league/core");
+  const old = dataAt(FATIGUE_SINCE - 86400_000);
+  const fresh = dataAt(FATIGUE_SINCE + 86400_000);
+  // mesmos times da CPU nas duas: rodada 1 e 2 sem cansaço dão o mesmo jogo
+  for (const r of [1, 2]) {
+    for (let i = 0; i < 5; i++) assert.deepEqual(matchAt({ ...fresh, league: { ...fresh.league, starts_at: old.league.starts_at } }, r, i).result.score, matchAt(old, r, i).result.score);
+  }
+  // a CPU não muda a escalação: na rodada 6 os titulares têm 5 jogos seguidos
+  const xi = botTeam(fresh.league.id, 0, 0).lineup.xi.slice(0, 3);
+  assert.deepEqual([...startStreaks(fresh, 0, 6, xi).values()], [5, 5, 5]);
+  const bench = botTeam(fresh.league.id, 0, 0).squad.map((_, i) => i).find((i) => !botTeam(fresh.league.id, 0, 0).lineup.xi.includes(i))!;
+  assert.equal(startStreaks(fresh, 0, 6, [bench]).get(bench), 0, "reserva não cansa");
+});
+
+test("cansaço: rodada no banco zera a sequência", async () => {
+  const { FATIGUE_SINCE, startStreaks } = await import("@/lib/league/core");
+  const start = FATIGUE_SINCE + 86400_000;
+  const club = { id: "c1", name: "Teste FC", tag: "TFC", crest: "0.1.3.11.0.5", kit: "1.11.0.5", squad: "1:21201201201123", league_slot: 0, joined_round: 1, xp: null };
+  // rodadas 1–3 com o 0 de goleiro; a partir da 4 o 11 (reserva) entra no lugar dele
+  const a = "1:0:0123456789a:211:2a";
+  const b = "1:0:b123456789a:211:2a";
+  const logs = [
+    { club_id: "c1", at: new Date(start - 60_000).toISOString(), lineup: a },
+    { club_id: "c1", at: new Date(start + 2 * 7200_000 + 60_000).toISOString(), lineup: b },
+    { club_id: "c1", at: new Date(start + 3 * 7200_000 + 60_000).toISOString(), lineup: a },
+  ];
+  const d = dataAt(start, [club], logs);
+  assert.equal(startStreaks(d, 0, 4, [0]).get(0), 3);
+  assert.equal(startStreaks(d, 0, 5, [0]).get(0), 0, "uma rodada fora zera");
+  assert.equal(startStreaks(d, 0, 6, [0]).get(0), 1);
+});
+
+test("clássico da rodada: um por rodada, sempre com técnico real quando houver, igual em todo aparelho", async () => {
+  const { derbyIndex, teamAt } = await import("@/lib/league/core");
+  const { leagueRoundPoints } = await import("@/lib/scoring");
+  const mk = (id: string, slot: number) => ({ id, name: `Clube ${id}`, tag: "CLB", crest: "0.1.3.11.0.5", kit: "1.11.0.5", squad: "1:21201201201123", league_slot: slot, joined_round: 1, xp: null });
+  const d = dataAt(Date.UTC(2026, 0, 1, 11), [mk("a", 0), mk("b", 3), mk("c", 7)]);
+  for (let r = 1; r <= 18; r++) {
+    const i = derbyIndex(d, r);
+    assert.ok(i >= 0 && i < 5);
+    const f = d.fixtures[r - 1][i];
+    assert.ok(!teamAt(d, f.home, r).bot || !teamAt(d, f.away, r).bot, `rodada ${r}: clássico sem técnico real`);
+    assert.equal(derbyIndex(dataAt(Date.UTC(2026, 0, 1, 11), [mk("a", 0), mk("b", 3), mk("c", 7)]), r), i);
+  }
+  const pts = leagueRoundPoints(d, 1);
+  assert.equal(pts.filter((p) => p.derby).length >= 1, true);
+});
