@@ -4,6 +4,7 @@ import { serverNow } from "@/lib/time";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { MatchBoard } from "@/components/match/MatchBoard";
+import { ShareResult } from "@/components/match/ShareResult";
 import { buildPlan, scoreAtTime, visibleEvents } from "@/lib/sim/board";
 import { CameraButton, Feed, Scoreboard, type FeedTeam, StatsPanel, liveStats, tickClock } from "@/components/match/parts";
 import { Icon } from "@/components/ui/Icon";
@@ -38,10 +39,12 @@ export type LiveMatchProps = {
   finalStatus?: string;
   /** painel extra depois do apito final (ex.: disputa de pênaltis) */
   after?: ReactNode;
+  /** faixa especial no cartão de compartilhar (ex.: "Clássico da rodada") */
+  shareBadge?: string;
 };
 
 /** Partida ao vivo (liga ou copa): placar, narração, estatísticas e mudanças do técnico. */
-export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalStatus, after }: LiveMatchProps) {
+export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalStatus, after, shareBadge }: LiveMatchProps) {
   // 4× por segundo: a narração aparece junto com o lance no quadro
   const now = useNow(250);
   const [sheet, setSheet] = useState<null | "tatica" | "subs">(null);
@@ -192,6 +195,17 @@ export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalSt
             </div>
           )}
           {!before && camera && <MatchBoard plan={plan} getTime={getTime} labels={labels} />}
+          {done && (
+            <ShareResult
+              title={title.replace(/ · Clássico$/, "")}
+              home={m.home}
+              away={m.away}
+              result={m.result}
+              finalStatus={finalStatus}
+              mySide={mySide}
+              badge={shareBadge}
+            />
+          )}
           {done && after}
           {!before && <Feed events={feed} teams={feedTeams} mine={mySide ?? undefined} />}
         </section>

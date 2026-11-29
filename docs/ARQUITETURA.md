@@ -619,3 +619,14 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 - **Coleção de conquistas** (aba Meu clube, `AchievementsShelf`): medalhas conquistadas coloridas, as que faltam em
   cinza. Medalha desenhada no código (`Medal`) até chegar a arte `public/art/ach-<slug>.webp` (prompts em
   `docs/PROMPTS-IMAGENS.md`). Nada novo no banco.
+
+## Compartilhar resultado (`lib/share/resultCard.ts`, `components/match/ShareResult.tsx`)
+
+- Depois do apito final (liga, copa e amistoso, via `LiveMatch`), "Compartilhar resultado" gera no aparelho um cartão
+  1080 × 1350 (formato de post) em `<canvas>`: marca, competição, faixa de clássico, escudos, placar, selo
+  VITÓRIA/EMPATE/DERROTA do técnico, gols, posse/finalizações/escanteios, craque do jogo (maior nota) e o endereço
+  do jogo. Nada vai para o servidor.
+- Escudos: o `CrestSvg` é desenhado fora da tela e vira imagem (`svgToImage` troca as variáveis CSS pelos valores
+  reais e usa fonte grossa do sistema na sigla, porque a imagem não enxerga a fonte do jogo).
+- Prévia com "Compartilhar" (Web Share com arquivo, quando o aparelho permite: WhatsApp, Instagram...), "Baixar
+  imagem" e "Copiar resumo" (texto com o placar e o link).

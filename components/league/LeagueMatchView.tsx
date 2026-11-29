@@ -40,6 +40,7 @@ export function LeagueMatchView() {
       changes={data.changes}
       title={`${divisionInfo(data.league.division).name} · Rodada ${m.round}${derbyIndex(data, m.round) === m.index ? " · Clássico" : ""}`}
       backHref="/liga?aba=rodadas"
+      shareBadge={derbyIndex(data, m.round) === m.index ? "Clássico da rodada" : undefined}
       after={
         m.home.clubId === club.id || m.away.clubId === club.id ? (
           <>
