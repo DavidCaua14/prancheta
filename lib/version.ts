@@ -6,6 +6,7 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
  * de atualização obrigatória que os jogadores veem.
  */
 export const RELEASE_NOTES: string[] = [
+  "Novo: amigos! Convide técnicos pelo nome do time e dispute o ranking só entre amigos",
   "Novo: compartilhe o resultado da partida com um cartão do placar, gols e craque do jogo",
   "Novo: clássico da rodada, com pontos em dobro no ranking e +100 moedas para quem vencer",
   "Novo: 20 conquistas com prêmios em moedas",

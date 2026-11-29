@@ -630,3 +630,14 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
   reais e usa fonte grossa do sistema na sigla, porque a imagem não enxerga a fonte do jogo).
 - Prévia com "Compartilhar" (Web Share com arquivo, quando o aparelho permite: WhatsApp, Instagram...), "Baixar
   imagem" e "Copiar resumo" (texto com o placar e o link).
+
+## Amigos (`0043_friends.sql`, `lib/friends.ts`, `/amigos`)
+
+- `friendships`: 1 linha por par (quem convidou → quem recebeu); `accepted_at` preenchido = amigos. Recusar, cancelar
+  ou desfazer apaga a linha. Limites: 200 amigos, 30 convites pendentes enviados. Tabela sem acesso direto pelo app.
+- RPCs: `friend_candidates(busca)` (sem busca: técnicos mais recentes; com busca: nome ou sigla), `friend_request`
+  (se o outro já tinha convidado, vira amizade na hora), `friend_respond`, `friend_remove`, `my_friends`,
+  `friends_ranking` (o mesmo `club_scores`, só com amigos e você; aba "Amigos" no /ranking).
+- **Aviso de convite sem custo extra:** `ping()` (presença, 1×/min com a aba visível) agora devolve
+  `{invites, last}`. O `PresencePing` mostra um aviso pequeno no canto (some em 7 s; não repete o mesmo convite) e
+  publica o número para o botão de amigos da sede (badge).

@@ -38,10 +38,26 @@ export type IconName =
   | "cards"
   | "tv"
   | "gavel"
-  | "shield";
+  | "shield"
+  | "users"
+  | "mail";
 
 const PATHS: Record<IconName, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7M8 12h12" />,
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6" />
+      <circle cx="17" cy="9" r="2.6" />
+      <path d="M15.5 14.4c3 .2 5.5 2.4 5.5 5.6" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+      <path d="M3.5 7l8.5 6.5L20.5 7" />
+    </>
+  ),
   forward: <path d="M9 5l7 7-7 7M16 12H4" />,
   "arrow-right": <path d="M5 12h13M13 6l6 6-6 6" />,
   "chevron-left": <path d="M15 5l-7 7 7 7" />,

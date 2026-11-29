@@ -32,6 +32,13 @@ export async function loadRanking(week: boolean, limit = 50): Promise<RankRow[]>
   return ((data ?? []) as RankRow[]).map((r) => ({ ...r, pos: Number(r.pos) }));
 }
 
+/** Ranking só com os amigos (e você). */
+export async function loadFriendsRanking(week = false): Promise<RankRow[]> {
+  const { data, error } = await supabase().rpc("friends_ranking", { p_week: week });
+  if (error) throw error;
+  return ((data ?? []) as RankRow[]).map((r) => ({ ...r, pos: Number(r.pos) }));
+}
+
 /** Resultado gravado de um jogo (match_points). */
 export type MatchPointsRow = { kind: 0 | 1; tier: number; result: 0 | 1 | 2; gf: number; ga: number; big_win: boolean; advanced: boolean; derby?: boolean };
 

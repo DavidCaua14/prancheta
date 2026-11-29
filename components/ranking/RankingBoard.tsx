@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CrestSvg } from "@/components/club/CrestSvg";
 import { ArtImg } from "@/components/ui/ArtImg";
 import { Icon } from "@/components/ui/Icon";
 import { getMyClub, getSession } from "@/lib/club/api";
 import { decodeCrest } from "@/lib/club/identity";
 import { divisionInfo } from "@/lib/league/divisions";
-import { CUP_MULT, DIVISION_MULT, RANK_POINTS as P, loadRanking, type RankRow } from "@/lib/ranking";
+import { CUP_MULT, DIVISION_MULT, RANK_POINTS as P, loadFriendsRanking, loadRanking, type RankRow } from "@/lib/ranking";
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`rounded-[20px] border-[3px] border-[var(--ink)] bg-[var(--night-2)] p-4 text-white shadow-[0_5px_0_var(--ink)] ${className}`}>{children}</section>;
@@ -27,32 +27,45 @@ const PODIUM = [
 
 export function RankingBoard() {
   const router = useRouter();
-  const [week, setWeek] = useState(false);
+  // null até ler a aba pedida na URL (ex.: /ranking?aba=amigos): evita carregar o geral à toa
+  const [mode, setMode] = useState<"geral" | "semana" | "amigos" | null>(null);
+  const week = mode === "semana";
+  useEffect(() => {
+    const a = new URLSearchParams(window.location.search).get("aba");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lê a aba da URL uma vez
+    setMode(a === "amigos" || a === "semana" ? a : "geral");
+  }, []);
+  // só vale a resposta do último pedido (trocar de aba rápido não mistura os rankings)
+  const req = useRef(0);
   const [rows, setRows] = useState<RankRow[] | null>(null);
   const [error, setError] = useState(false);
 
   const load = useCallback(
-    async (w: boolean) => {
+    async (m: "geral" | "semana" | "amigos") => {
+      const id = ++req.current;
       const s = await getSession();
       if (!s) return router.replace("/entrar");
       const c = await getMyClub(s);
       if (!c) return router.replace("/clube/novo");
       if (!c.squad) return router.replace("/peneira");
       try {
-        setRows(await loadRanking(w));
+        const r = m === "amigos" ? await loadFriendsRanking(false) : await loadRanking(m === "semana");
+        if (id !== req.current) return;
+        setRows(r);
         setError(false);
       } catch {
-        setError(true);
+        if (id === req.current) setError(true);
       }
     },
     [router],
   );
 
   useEffect(() => {
+    if (!mode) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carga assíncrona do ranking
     setRows(null);
-    void load(week);
-  }, [week, load]);
+    void load(mode);
+  }, [mode, load]);
 
   const top = rows?.filter((r) => r.pos <= 50) ?? [];
   const me = rows?.find((r) => r.me) ?? null;
@@ -78,20 +91,21 @@ export function RankingBoard() {
             </span>
           )}
         </div>
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-1 px-3 pb-2 sm:px-6" role="tablist">
+        <div className="mx-auto grid max-w-5xl grid-cols-3 gap-1 px-3 pb-2 sm:px-6" role="tablist">
           {(
             [
-              [false, "Geral"],
-              [true, "Semana"],
+              ["geral", "Geral"],
+              ["semana", "Semana"],
+              ["amigos", "Amigos"],
             ] as const
-          ).map(([w, label]) => (
+          ).map(([m, label]) => (
             <button
-              key={label}
+              key={m}
               type="button"
               role="tab"
-              aria-selected={week === w}
-              onClick={() => setWeek(w)}
-              className={`h-9 rounded-xl text-sm font-extrabold ${week === w ? "bg-[var(--sun)] text-[var(--ink)]" : "bg-white/10 text-white/80"}`}
+              aria-selected={mode === m}
+              onClick={() => setMode(m)}
+              className={`h-9 rounded-xl text-sm font-extrabold ${mode === m ? "bg-[var(--sun)] text-[var(--ink)]" : "bg-white/10 text-white/80"}`}
             >
               {label}
             </button>
@@ -105,7 +119,7 @@ export function RankingBoard() {
 
           {/* pódio */}
           <Panel className="halftone !bg-[var(--hot)] !pb-0">
-            <p className="text-center text-xs font-extrabold uppercase tracking-[0.2em] text-white/85">{week ? "Pódio da semana" : "Pódio geral"}</p>
+            <p className="text-center text-xs font-extrabold uppercase tracking-[0.2em] text-white/85">{mode === "amigos" ? "Pódio dos amigos" : week ? "Pódio da semana" : "Pódio geral"}</p>
             <div className="mt-3 grid grid-cols-3 items-end gap-2">
               {podium.map(({ place, h, bg, medal, row }) => (
                 <div key={place} className="flex min-w-0 flex-col items-center">
@@ -135,7 +149,16 @@ export function RankingBoard() {
             {rows === null ? (
               <p className="p-4 text-sm text-white/70">Carregando...</p>
             ) : rest.length === 0 ? (
-              <p className="p-4 text-sm text-white/70">{top.length ? "Só o pódio até aqui. Chame mais técnicos para a disputa!" : "Ninguém pontuou ainda."}</p>
+              mode === "amigos" ? (
+                <div className="p-4 text-sm text-white/75">
+                  <p>{top.length > 1 ? "Só o pódio até aqui." : "Seu ranking de amigos ainda está vazio."} Convide outros técnicos para disputar com você.</p>
+                  <Link href="/amigos?aba=convidar" className="btn btn-green btn-sm mt-3">
+                    <Icon name="users" className="h-4 w-4" /> Convidar amigos
+                  </Link>
+                </div>
+              ) : (
+                <p className="p-4 text-sm text-white/70">{top.length ? "Só o pódio até aqui. Chame mais técnicos para a disputa!" : "Ninguém pontuou ainda."}</p>
+              )
             ) : (
               <ol aria-label="Classificação">
                 {rest.map((r) => (

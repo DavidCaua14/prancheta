@@ -11,6 +11,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { signOut } from "@/lib/club/api";
 import { checkAdmin } from "@/lib/admin";
+import { currentInvites, onInvites } from "@/lib/friends";
 import { decodeCrest, decodeKit } from "@/lib/club/identity";
 import { clockAt, clubMatchXp, fmtCountdown, fmtKickoff, matchAt, matchDone, standings } from "@/lib/league/data";
 import { levelFromXp } from "@/lib/cards/evolution";
@@ -145,6 +146,13 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
     else window.history.pushState({ ...window.history.state, pranchetaTab: t !== "inicio" }, "", url);
   }, []);
   const [isNew, setIsNew] = useState(false);
+  // convites de amizade pendentes (chegam no ping de presença, sem consulta extra)
+  const [invites, setInvites] = useState(0);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- último valor recebido nesta aba
+    setInvites(currentInvites()?.invites ?? 0);
+    return onInvites((s) => setInvites(s.invites));
+  }, []);
   // botão do painel admin (o banco confere de novo em cada consulta do painel)
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
@@ -279,6 +287,17 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
               {leagueInfo?.pos ? ` · ${leagueInfo.pos}º lugar` : ""}
             </p>
           </div>
+          <Link
+            href={invites ? "/amigos?aba=convites" : "/amigos"}
+            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[3px] border-[var(--ink)] bg-white/10 text-white"
+            aria-label={invites ? `Amigos: ${invites} ${invites === 1 ? "convite novo" : "convites novos"}` : "Amigos"}
+            title="Amigos"
+          >
+            <Icon name="users" className="h-5 w-5" />
+            {invites > 0 && (
+              <span className="t-num absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[var(--ink)] bg-[var(--red)] px-1 text-[0.6rem] text-white">{invites}</span>
+            )}
+          </Link>
           {isAdmin && (
             <Link
               href="/admin"
