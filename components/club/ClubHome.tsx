@@ -353,7 +353,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
         )}
 
         {tab === "inicio" && (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
             <div className="flex min-w-0 flex-col gap-4">
               <AwayCard clubId={club.id} pos={leagueInfo?.pos ?? null} coins={club.coins ?? 0} />
               {/* próxima partida (liga) */}
@@ -448,40 +448,42 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* coluna do clube: time titular e progresso (no computador, ao lado do jogo do dia) */}
+            <div className="flex min-w-0 flex-col gap-4">
+              <Panel>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="t-heading">Time titular</p>
+                  <button type="button" onClick={goLineup} className="text-xs font-extrabold text-[var(--sun)]">
+                    Editar escalação <Icon name="arrow-right" className="inline h-3.5 w-3.5 align-[-2px]" />
+                  </button>
+                </div>
+                <MiniPitch
+                  cards={xiCards}
+                  kit={kit}
+                  slots={formation.slots}
+                  captain={cards[lineup.captain]}
+                  showFit
+                  className="mx-auto max-w-[380px] text-[clamp(10px,3vw,13px)] lg:text-[12px]"
+                />
+                <p className="mt-2 text-center text-xs font-bold text-white/60">
+                  {formation.name} · {POSTURES[lineup.posture].label} · OVR {ovr}
+                </p>
+                {tiredCount > 0 && (
+                  <button type="button" onClick={goLineup} className="mx-auto mt-1 flex items-center gap-1 text-[0.7rem] font-bold text-white/55 hover:text-white/80">
+                    <span className="inline-block h-1.5 w-5 overflow-hidden rounded-full bg-white/15">
+                      <span className="block h-full w-2/3 rounded-full bg-[var(--sun-2)]" />
+                    </span>
+                    {tiredCount} {tiredCount === 1 ? "titular cansado" : "titulares cansados"} · ver escalação
+                  </button>
+                )}
+              </Panel>
               <RankingTeaser />
               {club.squad && <PacksTeaser club={club} />}
               <AchievementsTeaser />
               {club.squad && <FirstSteps clubId={club.id} onReward={() => void reload({ fresh: true })} />}
             </div>
-
-            {/* time titular */}
-            <Panel>
-              <div className="mb-2 flex items-center justify-between">
-                <p className="t-heading">Time titular</p>
-                <button type="button" onClick={goLineup} className="text-xs font-extrabold text-[var(--sun)]">
-                  Editar escalação <Icon name="arrow-right" className="inline h-3.5 w-3.5 align-[-2px]" />
-                </button>
-              </div>
-              <MiniPitch
-                cards={xiCards}
-                kit={kit}
-                slots={formation.slots}
-                captain={cards[lineup.captain]}
-                showFit
-                className="mx-auto max-w-[380px] text-[clamp(10px,3vw,13px)] lg:text-[12px]"
-              />
-              <p className="mt-2 text-center text-xs font-bold text-white/60">
-                {formation.name} · {POSTURES[lineup.posture].label} · OVR {ovr}
-              </p>
-              {tiredCount > 0 && (
-                <button type="button" onClick={goLineup} className="mx-auto mt-1 flex items-center gap-1 text-[0.7rem] font-bold text-white/55 hover:text-white/80">
-                  <span className="inline-block h-1.5 w-5 overflow-hidden rounded-full bg-white/15">
-                    <span className="block h-full w-2/3 rounded-full bg-[var(--sun-2)]" />
-                  </span>
-                  {tiredCount} {tiredCount === 1 ? "titular cansado" : "titulares cansados"} · ver escalação
-                </button>
-              )}
-            </Panel>
           </div>
         )}
 
