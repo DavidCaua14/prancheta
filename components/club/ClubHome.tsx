@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { MascotTipInline } from "@/components/game/MascotTip";
 import { GameCard } from "@/components/cards/GameCard";
 import { MiniPitch } from "@/components/cards/MiniPitch";
@@ -123,10 +123,25 @@ function XpBar({ xp, pending, maxLevel }: { xp: number; pending: number; maxLeve
 }
 
 /** Tela inicial do jogo (protótipo). */
+/** Tela larga (computador, ≥ 1024 px): muda onde ficam Ranking, Pacotes e Conquistas. */
+const WIDE = "(min-width: 1024px)";
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(WIDE);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
+}
+
 export function ClubHome({ mascot }: { mascot: ReactNode }) {
   const router = useRouter();
   const { club, data: league, joining, season, dismissSeason, reload } = useLeague();
   const now = useNow(1000);
+  const wide = useWide();
   const [tab, setTabState] = useState<Tab>("inicio");
   // aba na URL (/jogo?aba=elenco): abrir pelo link, e o "voltar" do celular/navegador volta para o Início
   useEffect(() => {
@@ -257,6 +272,16 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
   const ovr = strength(formation, xiCards).ovr;
   const goLineup = () => router.push("/escalacao");
   const div = divisionInfo(league?.league.division ?? club.division);
+
+  // Ranking, Pacotes e Conquistas: no computador, embaixo dos atalhos (esquerda);
+  // no celular, depois do time titular e antes dos Primeiros passos. Montados uma vez só.
+  const progress = (
+    <>
+      <RankingTeaser />
+      {club.squad && <PacksTeaser club={club} />}
+      <AchievementsTeaser />
+    </>
+  );
 
   const tiles: { label: string; icon: string; alt?: string; fallback: IconName; action: () => void; ready?: boolean }[] = [
     { label: "Elenco", icon: "icon-elenco", fallback: "cards", action: () => setTab("elenco"), ready: true },
@@ -448,6 +473,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                   </button>
                 ))}
               </div>
+              {wide && progress}
             </div>
 
             {/* coluna do clube: time titular e progresso (no computador, ao lado do jogo do dia) */}
@@ -479,9 +505,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                   </button>
                 )}
               </Panel>
-              <RankingTeaser />
-              {club.squad && <PacksTeaser club={club} />}
-              <AchievementsTeaser />
+              {!wide && progress}
               {club.squad && <FirstSteps clubId={club.id} onReward={() => void reload({ fresh: true })} />}
             </div>
           </div>
