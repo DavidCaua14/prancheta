@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PackArt } from "@/components/packs/PackArt";
 import { Icon } from "@/components/ui/Icon";
-import { STEPS, STEPS_FINAL, STEP_COINS, allDone, claimStep, finalClaimed, hideSteps, loadSteps, stepClaimed, stepDone, stepsHidden } from "@/lib/steps";
+import { STEPS, STEPS_FINAL, STEP_COINS, allDone, claimStep, finalClaimed, loadSteps, stepClaimed, stepDone } from "@/lib/steps";
+import { ArtImg } from "@/components/ui/ArtImg";
+import { StepsIcon } from "./StepsIcon";
 
 /**
  * Primeiros passos no Início: 6 tarefas que apresentam o jogo. Cada uma dá
- * moedas; com todas, um Pacote de Recompensa. Some quando termina ou quando o
- * técnico dispensa. Lê só a coluna `steps` do clube (ao abrir e ao voltar).
+ * moedas; com todas, um Pacote de Recompensa. Some só quando o técnico
+ * resgata o prêmio final. Lê só a coluna `steps` do clube (ao abrir e ao voltar).
  */
 export function FirstSteps({ clubId, onReward }: { clubId: string; onReward: () => void }) {
   const [s, setS] = useState<number | null>(null);
@@ -35,7 +37,7 @@ export function FirstSteps({ clubId, onReward }: { clubId: string; onReward: () 
     return () => window.clearTimeout(t);
   }, [msg]);
 
-  if (s === null || stepsHidden(s) || finalClaimed(s)) return null;
+  if (s === null || finalClaimed(s)) return null;
 
   const done = STEPS.filter((_, i) => stepDone(s, i)).length;
 
@@ -55,27 +57,13 @@ export function FirstSteps({ clubId, onReward }: { clubId: string; onReward: () 
   return (
     <section className="overflow-hidden rounded-[20px] border-[3px] border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)] shadow-[0_5px_0_var(--ink)]">
       <div className="flex items-center gap-3 border-b-[3px] border-[var(--ink)] bg-[var(--sun)] px-4 py-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[3px] border-[var(--ink)] bg-white">
-          <Icon name="clipboard" className="h-5 w-5" />
-        </span>
+        <StepsIcon className="-my-1 h-[3.4rem] w-[3.4rem] shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="t-heading leading-tight">Primeiros passos</p>
           <p className="text-xs font-bold opacity-75">
             {done}/{STEPS.length} · {STEP_COINS} moedas por tarefa, e um Pacote de Recompensa no fim
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (!window.confirm("Esconder os Primeiros passos? Os prêmios não resgatados ficam para trás.")) return;
-            setS((v) => (v === null ? v : v | 8192));
-            void hideSteps();
-          }}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg opacity-60 hover:bg-black/10 hover:opacity-100"
-          aria-label="Esconder os Primeiros passos"
-        >
-          <Icon name="close" className="h-4 w-4" />
-        </button>
       </div>
       <div className="h-2 bg-[var(--ink)]/10">
         <div className="h-full bg-[var(--grass)] transition-[width] duration-500" style={{ width: `${(done / STEPS.length) * 100}%` }} />
@@ -87,11 +75,17 @@ export function FirstSteps({ clubId, onReward }: { clubId: string; onReward: () 
           const got = stepClaimed(s, i);
           return (
             <li key={st.label} className={`flex items-center gap-3 px-4 py-2.5 ${got ? "opacity-55" : ""}`}>
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[3px] border-[var(--ink)] ${ok ? "bg-[var(--grass)]" : "bg-white"}`}
-                aria-label={ok ? "Feita" : "A fazer"}
-              >
-                <Icon name={ok ? "check" : st.icon} className="h-4 w-4" />
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center" aria-label={ok ? "Feita" : "A fazer"}>
+                {st.art === "pack" ? (
+                  <PackArt className={`h-11 w-8 ${ok ? "" : "opacity-90"}`} />
+                ) : (
+                  <ArtImg name={st.art} eager className="h-11 w-11 object-contain" fallback={<Icon name={st.icon} className="h-7 w-7" />} />
+                )}
+                {ok && (
+                  <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[var(--ink)] bg-[var(--grass)]">
+                    <Icon name="check" className="h-3 w-3" strokeWidth={3.5} />
+                  </span>
+                )}
               </span>
               <span className="min-w-0 flex-1">
                 <span className={`block text-sm font-extrabold leading-tight ${got ? "line-through" : ""}`}>{st.label}</span>

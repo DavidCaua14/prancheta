@@ -610,7 +610,7 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 
 - Cartão no topo do Início com 6 tarefas: escalação, treino, 1ª partida da liga, lance no leilão, abrir pacote,
   adicionar amigo. Cada uma tem botão para a tela certa e dá 50 moedas; com todas, +200 moedas e 1 Pacote de
-  Recompensa. Some ao resgatar o prêmio final ou se o técnico dispensar.
+  Recompensa. Fica logo abaixo das Conquistas e só some ao resgatar o prêmio final.
 - Peso: só `clubs.steps` (bits: feitas 0–5, resgatadas 6–11, final 12, dispensado 13). As tarefas são marcadas por
   gatilhos no que o jogo já grava (escalação salva, `packs` diminuiu, `match_points`, liderar lote em `auction_lots`,
   `friendships`); o treino roda no aparelho e avisa com `mark_training`. Quem já jogava teve o que dava para saber
