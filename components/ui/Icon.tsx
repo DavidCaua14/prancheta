@@ -42,7 +42,8 @@ export type IconName =
   | "users"
   | "mail"
   | "lock"
-  | "pack";
+  | "pack"
+  | "edit";
 
 const PATHS: Record<IconName, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7M8 12h12" />,
@@ -58,6 +59,12 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
       <path d="M3.5 7l8.5 6.5L20.5 7" />
+    </>
+  ),
+  edit: (
+    <>
+      <path d="M4 20h4L19 9l-4-4L4 16z" />
+      <path d="M13.5 6.5l4 4" />
     </>
   ),
   lock: (

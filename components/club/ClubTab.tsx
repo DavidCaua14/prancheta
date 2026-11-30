@@ -2,6 +2,7 @@
 
 import { AchievementsShelf } from "@/components/achievements/AchievementsShelf";
 import { ExclusivesShelf } from "@/components/packs/ExclusivesShelf";
+import { ClubEditor } from "./ClubEditor";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArtImg } from "@/components/ui/ArtImg";
@@ -43,6 +44,7 @@ export function ClubTab({ club, onChanged, onSignOut }: { club: Club; onChanged:
   const [toast, setToast] = useState<string | null>(null);
   const [income, setIncome] = useState<HomeIncomeRow[] | null>(null);
   const [seasons, setSeasons] = useState<SeasonRow[] | null>(null);
+  const [editing, setEditing] = useState(false);
 
   // o clube pode ter sido relido (renda recebida em outra tela)
   useEffect(() => {
@@ -100,10 +102,19 @@ export function ClubTab({ club, onChanged, onSignOut }: { club: Club; onChanged:
             <div className="min-w-0 flex-1">
               <h2 className="t-display truncate text-2xl leading-tight sm:text-3xl">{club.name}</h2>
               <p className="font-mono text-sm font-bold tracking-[0.25em] text-[var(--sun)]">{club.tag}</p>
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--ink)] bg-[var(--night-2)] px-2 py-0.5 text-xs font-extrabold">
-                <ArtImg name={div.art} className="h-5 w-5 object-contain" fallback={<Icon name="trophy" className="h-4 w-4 text-[var(--sun)]" />} />
-                {div.name}
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <p className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--ink)] bg-[var(--night-2)] px-2 py-0.5 text-xs font-extrabold">
+                  <ArtImg name={div.art} className="h-5 w-5 object-contain" fallback={<Icon name="trophy" className="h-4 w-4 text-[var(--sun)]" />} />
+                  {div.name}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="flex items-center gap-1.5 rounded-lg border-2 border-[var(--ink)] bg-[var(--paper)] px-2 py-0.5 text-xs font-extrabold text-[var(--ink)] shadow-[0_2px_0_var(--ink)] active:translate-y-0.5"
+                >
+                  <Icon name="edit" className="h-3.5 w-3.5" /> Editar clube
+                </button>
+              </div>
             </div>
             <KitSvg kit={kit} number={10} className="hidden h-24 w-24 shrink-0 sm:block" />
           </div>
@@ -313,6 +324,18 @@ export function ClubTab({ club, onChanged, onSignOut }: { club: Club; onChanged:
         <div role="status" className="anim-pop fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm rounded-2xl border-[3px] border-[var(--ink)] bg-[var(--paper)] px-4 py-3 text-center text-sm font-extrabold text-[var(--ink)] shadow-[0_5px_0_var(--ink)] lg:bottom-6">
           {toast}
         </div>
+      )}
+      {editing && (
+        <ClubEditor
+          club={club}
+          coins={coins}
+          onClose={() => setEditing(false)}
+          onSaved={(msg) => {
+            setEditing(false);
+            setToast(msg);
+            void onChanged();
+          }}
+        />
       )}
     </div>
   );

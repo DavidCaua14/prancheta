@@ -606,6 +606,14 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
   coleção no Meu clube. Molduras `.pcard-idolo` (esmeralda e ouro com brilho) e `.pcard-fenomeno` (borda arco-íris
   girando), gemas e rostos em SVG.
 
+## Editar o clube (`0046_club_edit.sql`)
+
+- Em **Meu clube → Editar clube** (`ClubEditor`, com as peças de `IdentityParts` compartilhadas com a criação):
+  nome, sigla, escudo e uniforme. Cobra só o que mudou, somando: uniforme 300, escudo 500, sigla 1.000, nome 2.000
+  (`CLUB_EDIT_COSTS` / `club_edit_cost`). Referência: técnico ativo ganha ~4.000 por semana; Destaque custa 1.500.
+- `edit_club(nome, sigla, escudo, uniforme)` (campo nulo = não muda) confere moedas, formato e nome único (regras da
+  tabela) e grava numa transação. O app perdeu a permissão de alterar `crest`/`kit` direto (antes era de graça).
+
 ## Presentes (`0039_welcome_gift.sql`)
 
 - `clubs.gifts` (bits; 1 = boas-vindas de 5.000 moedas, `WELCOME_GIFT` em `lib/economy.ts`). Como `coins`, o app não

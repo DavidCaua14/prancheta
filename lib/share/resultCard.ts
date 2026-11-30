@@ -256,7 +256,8 @@ export async function drawResultCard(input: CardInput): Promise<HTMLCanvasElemen
     const lw = ctx.measureText(label).width + 90;
     block(ctx, -lw / 2, -50, lw, 96, 22, fill, 8, 6);
     ctx.textAlign = "center";
-    shout(ctx, label, 0, 22, won || !drew ? "#fff" : C.ink, C.ink, 8, 5);
+    // texto sempre branco com contorno escuro (tinta sobre tinta virava um borrão no EMPATE)
+    shout(ctx, label, 0, 22, "#fff", C.ink, 8, 5);
     ctx.restore();
   }
 

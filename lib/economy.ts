@@ -63,3 +63,11 @@ export const COIN_PACKS: CoinPack[] = [
 export function fmtPrice(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
+
+/**
+ * Editar o clube em Meu clube (espelho de club_edit_cost em 0046_club_edit.sql).
+ * Uniforme e escudo são enfeite (baratos); sigla e nome mudam como o clube é
+ * reconhecido na tabela, no leilão e no ranking (mais caros). Referência: um
+ * técnico ativo ganha ~4.000 moedas por semana e uma carta Destaque custa 1.500.
+ */
+export const CLUB_EDIT_COSTS = { kit: 300, crest: 500, tag: 1000, name: 2000 } as const;
