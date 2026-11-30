@@ -287,9 +287,19 @@ function tiredSquad(data: LeagueData, team: TeamView, lineup: Lineup, round: num
 const derbyCache = new WeakMap<LeagueData, Map<number, number>>();
 
 /**
- * O clássico da rodada: entre os jogos com mais técnicos reais, o dos
- * times mais próximos na tabela antes do apito (empate: sorteio pela
- * semente). Vale o dobro de pontos no ranking e bônus em moedas para quem vencer.
+ * Rodadas a partir daqui usam a regra nova do clássico: técnico contra
+ * técnico tem prioridade, mas um jogo com um técnico só (contra a CPU) não
+ * conta como "mais técnicos" — antes disso, numa liga com um técnico só, o
+ * jogo dele virava clássico em toda rodada. Rodadas anteriores mantêm a
+ * regra antiga (os pontos delas já foram gravados).
+ */
+export const DERBY_V2_SINCE = Date.parse("2026-11-30T13:30:00Z");
+
+/**
+ * O clássico da rodada: se há jogo de técnico contra técnico, é um deles;
+ * senão, qualquer jogo da rodada. Entre os candidatos, o dos times mais
+ * próximos na tabela antes do apito (empate: sorteio pela semente). Vale o
+ * dobro de pontos no ranking e bônus em moedas para quem vencer.
  */
 export function derbyIndex(data: LeagueData, round: number): number {
   let c = derbyCache.get(data);
@@ -301,14 +311,17 @@ export function derbyIndex(data: LeagueData, round: number): number {
   if (hit !== undefined) return hit;
   const fx = data.fixtures[round - 1] ?? [];
   const humans = fx.map((f) => [f.home, f.away].filter((s) => !teamAt(data, s, round).bot).length);
-  const most = Math.max(0, ...humans);
+  const top = Math.max(0, ...humans);
+  // regra nova: só "técnico contra técnico" tem prioridade; sem isso, concorrem todos os jogos
+  const v2 = (data.kickoffs[round - 1] ?? 0) >= DERBY_V2_SINCE;
+  const most = v2 && top < 2 ? -1 : top;
   // posição de cada vaga antes da rodada (tabela até o apito)
   const table = round > 1 ? standings(data, data.kickoffs[round - 1] - 1) : [];
   const pos = new Map(table.map((r, i) => [r.slot, i]));
   let best = -1;
   let bestKey = Number.POSITIVE_INFINITY;
   fx.forEach((f, i) => {
-    if (humans[i] !== most) return;
+    if (most >= 0 && humans[i] !== most) return;
     const gap = Math.abs((pos.get(f.home) ?? 0) - (pos.get(f.away) ?? 0));
     const key = gap * 1e10 + (hash32(`classico:${data.league.id}:r${round}:${i}`) % 1e9);
     if (key < bestKey) {

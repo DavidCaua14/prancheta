@@ -6,6 +6,7 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
  * de atualização obrigatória que os jogadores veem.
  */
 export const RELEASE_NOTES: string[] = [
+  "Correção: o clássico da rodada não cai mais sempre no seu jogo; técnico contra técnico tem prioridade",
   "Medalhas novas nas conquistas: bronze, prata e ouro, cada uma com seu desenho, e ícone novo das conquistas no Início",
   "Novo: Pacotes de Recompensa! Ganhe jogando e abra: moedas ou as cartas exclusivas Ídolo e Fenômeno, já no nível máximo",
   "Você ganhou 3 pacotes para estrear. Complete a coleção de 12 exclusivas no Meu clube",

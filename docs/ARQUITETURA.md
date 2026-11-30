@@ -633,8 +633,10 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 
 ## Clássico, cansaço e conquistas (`0041_derby_fatigue.sql`, `0042_achievements.sql`)
 
-- **Clássico da rodada** (`derbyIndex` em `lib/league/core.ts`): entre os jogos com mais técnicos reais, o dos times
-  mais próximos na tabela antes do apito (empate: sorteio pela semente). `leagueRoundPoints` marca `derby`;
+- **Clássico da rodada** (`derbyIndex` em `lib/league/core.ts`): se há jogo de técnico contra técnico, é um deles;
+  senão, qualquer jogo da rodada (antes de `DERBY_V2_SINCE` valia "o jogo com mais técnicos", e numa liga com um
+  técnico só o jogo dele era clássico toda rodada). Entre os candidatos, o dos times mais próximos na tabela antes do
+  apito (empate: sorteio pela semente). `leagueRoundPoints` marca `derby`;
   `record_rounds` grava em `match_points.derby` e paga +100 moedas a quem vence (uma vez: a rodada só é gravada uma
   vez); `club_scores` conta o jogo em dobro; `matchRankPoints` mostra a parte "Clássico".
 - **Cansaço** (`FATIGUE_*`, `startStreaks`, `tiredSquad`): só ligas que começaram a partir de `FATIGUE_SINCE`
