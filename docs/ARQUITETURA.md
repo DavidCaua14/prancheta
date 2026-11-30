@@ -588,6 +588,26 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 - Aba **Erros** do painel agrupa por mensagem (quantas vezes, quantos técnicos, última tela, aparelho/navegador, pilha)
   e tem **Limpar** (`admin_clear_errors`, anotado no registro) para usar depois de corrigir.
 
+## Pacotes de Recompensa e cartas exclusivas (`0045_packs.sql`, `lib/cards/exclusive.ts`)
+
+- **Grátis, nunca à venda.** Pacote só se ganha jogando: fim de temporada 1 (+1 acesso, +1 título), copa vice 1 /
+  campeão 2, 7º dia seguido do baú 1, todas as missões do evento da semana 1, cada conquista resgatada 1. Tudo por
+  gatilhos no banco (`club_seasons`, `cup_entries.reach`, `event_claims`, `clubs.streak_day/achievements`), sem mexer
+  nas funções de fechamento. Todo clube começou com 3. A loja continua vendendo só moedas (pacote pago com sorteio
+  seria loot box).
+- **Um prêmio por pacote** (`open_pack()`, sorteio no servidor): moedas 100–300 (~97,5%), **Ídolo** 2%, **Fenômeno**
+  0,5%. Garantia: Ídolo no 40º pacote sem exclusiva (`pity_i`), Fenômeno no 100º sem Fenômeno (`pity_f`). Nunca repete;
+  coleção completa paga 300–600.
+- **12 personagens originais** (8 Ídolos 90–93, 4 Fenômenos 94–97), já no nível máximo (não evoluem, XP ignorado).
+  Nomes inspirados em estilos de jogo, conferidos para não coincidir com apelidos de jogadores reais.
+- **Peso no banco:** 3 smallints no clube. A carta ganha vira uma linha em `auction_lots` com **rodada negativa**
+  (`idx` = nº da carta, valor 1): entra sozinha no elenco em todas as telas e Edge Functions que já leem os arremates
+  (`lotCard` devolve a exclusiva), na ordem de chegada — os índices do elenco nunca mudam. O leilão, o "enquanto você
+  estava fora" e a missão diária de leilão ignoram rodada negativa.
+- **Telas:** `/pacotes` (abrir com animação, garantia, coleção com silhuetas, como ganhar), atalho na sede,
+  coleção no Meu clube. Molduras `.pcard-idolo` (esmeralda e ouro com brilho) e `.pcard-fenomeno` (borda arco-íris
+  girando), gemas e rostos em SVG.
+
 ## Presentes (`0039_welcome_gift.sql`)
 
 - `clubs.gifts` (bits; 1 = boas-vindas de 5.000 moedas, `WELCOME_GIFT` em `lib/economy.ts`). Como `coins`, o app não

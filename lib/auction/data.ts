@@ -51,12 +51,15 @@ export async function loadAuction(round: number, clubId: string): Promise<Auctio
   const { data, error } = await supabase().rpc("auction_bundle", { p_round: round });
   if (!error && data?.lots) {
     const b = data as { lots: LotState[]; bidders: Bidder[]; coins: number | null };
+    // cartas exclusivas dos pacotes (rodada negativa) não são lotes do leilão
+    b.lots = b.lots.filter((l) => l.round >= 0);
     for (const x of b.bidders) bidders.set(x.id, x);
     const mine = b.lots.filter((l) => l.best_club === clubId).sort((a, c) => c.ends_at.localeCompare(a.ends_at));
     const lots = b.lots.filter((l) => l.round >= round - 1 || new Date(l.ends_at).getTime() > Date.now() || l.best_club === clubId);
     return { lots, mine, bidders: new Map(bidders), coins: b.coins };
   }
-  const [cur, mine] = await Promise.all([loadLots([round, round - 1]), loadMine(clubId)]);
+  const [cur, all] = await Promise.all([loadLots([round, round - 1]), loadMine(clubId)]);
+  const mine = all.filter((l) => l.round >= 0);
   const names = await loadBidders(cur.map((l) => l.best_club).filter((x): x is string => !!x));
   return { lots: [...cur, ...mine], mine, bidders: new Map(names), coins: null };
 }

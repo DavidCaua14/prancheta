@@ -81,5 +81,7 @@ export function rememberLot(clubId: string, round: number, idx: number) {
 export async function loadAway(since: number, lots: number[]): Promise<AwaySummary> {
   const { data, error } = await supabase().rpc("away_summary", { p_since: new Date(since).toISOString(), p_lots: lots });
   if (error) throw error;
-  return data as AwaySummary;
+  const sum = data as AwaySummary;
+  // cartas dos pacotes (rodada negativa) não são do leilão
+  return { ...sum, lots: (sum.lots ?? []).filter((l) => l.round >= 0) };
 }

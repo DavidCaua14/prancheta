@@ -15,7 +15,7 @@ import { currentInvites, onInvites } from "@/lib/friends";
 import { decodeCrest, decodeKit } from "@/lib/club/identity";
 import { clockAt, clubMatchXp, fmtCountdown, fmtKickoff, matchAt, matchDone, standings } from "@/lib/league/data";
 import { levelFromXp } from "@/lib/cards/evolution";
-import { CARD_TIERS } from "@/lib/game-config";
+import { CARD_TIERS, isExclusiveTier } from "@/lib/game-config";
 import { divisionInfo } from "@/lib/league/divisions";
 import { useLeague, useNow } from "@/lib/league/useLeague";
 import { SeasonSummary } from "@/components/league/SeasonSummary";
@@ -32,6 +32,7 @@ import { AwayCard } from "@/components/daily/AwayCard";
 import { derbyIndex, fatigueLoss, fatigueOn, startStreaks } from "@/lib/league/core";
 import { DERBY_COINS } from "@/lib/scoring";
 import { AchievementsTeaser } from "@/components/achievements/AchievementsTeaser";
+import { PacksTeaser } from "@/components/packs/PacksTeaser";
 import { DailyPanel } from "@/components/daily/DailyPanel";
 import { claimGifts, collectHomeIncome } from "@/lib/club/structure";
 import { GiftReveal } from "@/components/club/GiftReveal";
@@ -447,6 +448,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                 ))}
               </div>
               <RankingTeaser />
+              {club.squad && <PacksTeaser club={club} />}
               <AchievementsTeaser />
               <TemporadasTeaser />
             </div>
@@ -518,7 +520,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                     return (
                       <div key={c.key} className="flex w-full flex-col items-center gap-1.5">
                         <GameCard card={c} kit={kit} tag={club.tag} className="!text-[clamp(8px,2.45vw,12px)]" />
-                        <XpBar xp={club.xp?.[i] ?? 0} pending={pending?.xp[i] ?? 0} maxLevel={c.maxLevel ?? CARD_TIERS[c.tier ?? "base"].maxLevel} />
+                        <XpBar xp={isExclusiveTier(c.tier) ? 1e6 : (club.xp?.[i] ?? 0)} pending={isExclusiveTier(c.tier) ? 0 : (pending?.xp[i] ?? 0)} maxLevel={c.maxLevel ?? CARD_TIERS[c.tier ?? "base"].maxLevel} />
                       </div>
                     );
                   })}

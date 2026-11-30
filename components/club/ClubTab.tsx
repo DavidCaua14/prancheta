@@ -1,6 +1,7 @@
 "use client";
 
 import { AchievementsShelf } from "@/components/achievements/AchievementsShelf";
+import { ExclusivesShelf } from "@/components/packs/ExclusivesShelf";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArtImg } from "@/components/ui/ArtImg";
@@ -126,7 +127,8 @@ export function ClubTab({ club, onChanged, onSignOut }: { club: Club; onChanged:
           </dl>
         </Panel>
 
-        {/* coleção de conquistas */}
+        {/* coleção de exclusivas e de conquistas */}
+        <ExclusivesShelf club={club} />
         <AchievementsShelf />
 
         {/* estrutura */}

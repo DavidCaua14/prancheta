@@ -126,7 +126,16 @@ function Segmented({
 /** Etiqueta de raridade para cartas que não são Base (vindas do leilão). */
 function TierTag({ tier }: { tier?: CardTier }) {
   if (!tier || tier === "base") return null;
-  const style = tier === "destaque" ? "bg-[var(--sky)] text-[var(--ink)]" : tier === "epica" ? "bg-[#a46bff] text-white" : "bg-[var(--sun)] text-[var(--ink)]";
+  const style =
+    tier === "destaque"
+      ? "bg-[var(--sky)] text-[var(--ink)]"
+      : tier === "epica"
+        ? "bg-[#a46bff] text-white"
+        : tier === "idolo"
+          ? "bg-gradient-to-r from-[#22c55e] to-[#ffd23f] text-[var(--ink)]"
+          : tier === "fenomeno"
+            ? "bg-gradient-to-r from-[#ff4f8b] via-[#8b5cf6] to-[#3ec5ff] text-white"
+            : "bg-[var(--sun)] text-[var(--ink)]";
   return <span className={`ml-1.5 rounded px-1 text-[0.58rem] font-extrabold uppercase ${style}`}>{CARD_TIERS[tier].label}</span>;
 }
 

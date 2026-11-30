@@ -29,7 +29,7 @@ export const POSITION_NAMES: Record<Position, string> = {
   ATA: "Atacante",
 };
 
-export type HairStyle = "short" | "afro" | "mohawk" | "bald" | "long" | "cap";
+export type HairStyle = "short" | "afro" | "mohawk" | "bald" | "long" | "cap" | "flattop" | "curly";
 
 export type BaseCard = {
   /** Raridade (ausente = Base). */
@@ -44,7 +44,7 @@ export type BaseCard = {
   age: number;
   foot: "D" | "E";
   stats: { label: string; value: number }[];
-  look: { skin: string; hair: string; hairStyle: HairStyle; beard: boolean; headband?: string };
+  look: { skin: string; hair: string; hairStyle: HairStyle; beard: boolean; headband?: string; mustache?: boolean; tips?: string };
   /** Potencial (preenchido pela evolução, ver cardPotential): nível máximo desta carta. */
   maxLevel?: number;
   /** Overall que esta carta alcança no nível máximo. */
@@ -85,11 +85,11 @@ const pick = <T,>(r: () => number, arr: readonly T[]) => arr[Math.floor(r() * ar
 /* Perfis de posição                                                   */
 /* ------------------------------------------------------------------ */
 
-const FIELD_LABELS = ["VEL", "FIN", "PAS", "DRI", "DEF", "FÍS"];
-const GK_LABELS = ["REF", "POS", "SAÍ", "MÃO", "PÉS", "FÍS"];
+export const FIELD_LABELS = ["VEL", "FIN", "PAS", "DRI", "DEF", "FÍS"];
+export const GK_LABELS = ["REF", "POS", "SAÍ", "MÃO", "PÉS", "FÍS"];
 
 /** offsets em relação ao nível do jogador, e pesos para calcular o overall. */
-const PROFILES: Record<Position, { off: number[]; w: number[] }> = {
+export const PROFILES: Record<Position, { off: number[]; w: number[] }> = {
   GOL: { off: [6, 4, 0, 3, -8, 0], w: [0.3, 0.25, 0.15, 0.2, 0.05, 0.05] },
   ZAG: { off: [-6, -18, -4, -12, 8, 6], w: [0.1, 0, 0.1, 0, 0.45, 0.35] },
   LD: { off: [6, -12, 0, -2, 2, 0], w: [0.3, 0, 0.2, 0.15, 0.25, 0.1] },
@@ -107,7 +107,7 @@ const HAIRS = ["#1b1038", "#2a1a10", "#5a3418", "#a86a2a", "#e0a526"];
 const STYLES: HairStyle[] = ["short", "short", "short", "afro", "mohawk", "bald", "long", "cap"];
 const BANDS = ["#ffd23f", "#ff4f8b", "#3ec5ff", "#ffffff"];
 
-function weighted(stats: number[], w: number[]) {
+export function weighted(stats: number[], w: number[]) {
   let s = 0;
   let t = 0;
   stats.forEach((v, i) => {

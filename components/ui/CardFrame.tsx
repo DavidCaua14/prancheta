@@ -1,4 +1,4 @@
-import { CARD_TIERS, TIER_ORDER, type CardTier } from "@/lib/game-config";
+import { CARD_TIERS, TIER_ORDER, isExclusiveTier, type AuctionTier, type CardTier } from "@/lib/game-config";
 import type { ReactNode } from "react";
 import type { AvatarLook } from "./PlayerAvatar";
 import { Icon } from "./Icon";
@@ -47,7 +47,8 @@ export function CardFrame({
   className?: string;
 }) {
   const tier = CARD_TIERS[player.tier];
-  const stars = TIER_ORDER.indexOf(player.tier) + 1;
+  const exclusive = isExclusiveTier(player.tier);
+  const stars = exclusive ? 4 : TIER_ORDER.indexOf(player.tier as AuctionTier) + 1;
   const maxLevel = player.maxLevel ?? tier.maxLevel;
   const potential = player.potential ?? tier.maxOverall;
   const pct = Math.round((player.level / maxLevel) * 100);
@@ -75,13 +76,22 @@ export function CardFrame({
               {player.club.short.slice(0, 1)}
             </span>
           </div>
-          <span className="h-[2.1em] w-[2.1em] drop-shadow-[0_0.12em_0_var(--ink)] flex items-center justify-center">{gem}</span>
+          <span className="h-[2.1em] w-[2.1em] drop-shadow-[0_0.12em_0_var(--ink)] flex items-center justify-center">
+            {exclusive ? <ExclusiveGem tier={player.tier} /> : gem}
+          </span>
         </div>
+
 
         {/* retrato */}
         <div className="relative z-[1] -mt-[2.9em] flex justify-center">
           <span className="flex h-[7.4em] w-[7.4em] items-end justify-center">{portrait}</span>
         </div>
+
+        {exclusive && (
+          <span className="pcard-ribbon" aria-hidden>
+            {tier.label}
+          </span>
+        )}
 
         {/* nome */}
         <div className="relative z-[2] -mt-[0.4em] mx-[0.3em] rounded-[0.35em] border-[0.13em] border-[var(--ink)] bg-[var(--ink)] py-[0.2em] text-center">
@@ -107,6 +117,7 @@ export function CardFrame({
             <span>
               Nv {player.level}
               <span className="opacity-60">/{maxLevel}</span>
+              {exclusive && <span className="ml-[0.4em] text-[var(--accent)]">Máx</span>}
               {potential > player.overall && <span className="ml-[0.4em] text-[var(--accent)]">Pot {potential}</span>}
             </span>
             <span aria-hidden className="flex gap-[0.08em] text-[var(--ink)]">
@@ -116,10 +127,42 @@ export function CardFrame({
             </span>
           </div>
           <div className="mt-[0.25em] h-[0.5em] overflow-hidden rounded-full border-[0.1em] border-[var(--ink)] bg-white/60">
-            <div className="h-full rounded-full bg-[var(--grass)]" style={{ width: `${pct}%` }} />
+            <div className={`h-full rounded-full ${exclusive ? "pcard-maxbar" : "bg-[var(--grass)]"}`} style={{ width: `${pct}%` }} />
           </div>
         </div>
       </div>
     </article>
+  );
+}
+
+/** Gema das cartas exclusivas (desenhada aqui: Ídolo = esmeralda com louros; Fenômeno = estrela cósmica). */
+export function ExclusiveGem({ tier, className = "h-full w-full" }: { tier: CardTier; className?: string }) {
+  if (tier === "fenomeno") {
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden>
+        <defs>
+          <linearGradient id="gem-fen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ff4f8b" />
+            <stop offset="0.35" stopColor="#ffd23f" />
+            <stop offset="0.65" stopColor="#3ec5ff" />
+            <stop offset="1" stopColor="#8b5cf6" />
+          </linearGradient>
+        </defs>
+        <circle cx="20" cy="20" r="17" fill="#1b1038" stroke="var(--ink)" strokeWidth="2.5" />
+        <path d="M20 4 L24.5 15.5 L36 20 L24.5 24.5 L20 36 L15.5 24.5 L4 20 L15.5 15.5Z" fill="url(#gem-fen)" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="20" cy="20" r="3.4" fill="#fff" />
+        <circle cx="31" cy="9" r="1.4" fill="#fff" />
+        <circle cx="9" cy="31" r="1.1" fill="#fff" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden>
+      <path d="M7 30 Q3 20 8 10 M8 16 L4 14 M7 22 L3 21 M8 27 L4 28" fill="none" stroke="#c99a1e" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M33 30 Q37 20 32 10 M32 16 L36 14 M33 22 L37 21 M32 27 L36 28" fill="none" stroke="#c99a1e" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M20 5 L30 14 L26 32 L14 32 L10 14Z" fill="#16a34a" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M20 5 L23 15 L20 32 L17 15Z M10 14 L23 15 M30 14 L17 15" fill="none" stroke="#bbf7d0" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M15 12 L18 9" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }

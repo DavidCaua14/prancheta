@@ -4,7 +4,9 @@
  * o banco guarda só o que muda por usuário.
  */
 
-export type CardTier = "base" | "destaque" | "epica" | "especial";
+export type CardTier = "base" | "destaque" | "epica" | "especial" | "idolo" | "fenomeno";
+/** Raridades que saem no leilão (as exclusivas só saem nos Pacotes de Recompensa). */
+export type AuctionTier = Exclude<CardTier, "idolo" | "fenomeno">;
 
 export type TierInfo = {
   id: CardTier;
@@ -58,9 +60,30 @@ export const CARD_TIERS: Record<CardTier, TierInfo> = {
     howToGet: "Leilão a cada 8 horas, a partir de 15.000 moedas",
     squadLimit: 2,
   },
+  idolo: {
+    id: "idolo",
+    label: "Ídolo",
+    maxOverall: 93,
+    startOverall: [90, 93],
+    maxLevel: 50,
+    howToGet: "Exclusiva dos Pacotes de Recompensa: já vem no nível máximo",
+    squadLimit: null,
+  },
+  fenomeno: {
+    id: "fenomeno",
+    label: "Fenômeno",
+    maxOverall: 97,
+    startOverall: [94, 97],
+    maxLevel: 50,
+    howToGet: "Exclusiva dos Pacotes de Recompensa, a mais rara: já vem no nível máximo",
+    squadLimit: null,
+  },
 };
 
-export const TIER_ORDER: CardTier[] = ["base", "destaque", "epica", "especial"];
+export const EXCLUSIVE_TIERS: CardTier[] = ["idolo", "fenomeno"];
+export const isExclusiveTier = (t: CardTier | undefined) => t === "idolo" || t === "fenomeno";
+
+export const TIER_ORDER: AuctionTier[] = ["base", "destaque", "epica", "especial"];
 
 export type Division = {
   id: string;

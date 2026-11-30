@@ -137,7 +137,7 @@ export function AchievementsBoard() {
           clubName={club.name}
           kicker="Conquista desbloqueada"
           title={reveal.a.title}
-          note={reveal.a.desc}
+          note={`${reveal.a.desc} · +1 Pacote de Recompensa`}
           auctionLink={false}
           badge={<Medal slug={reveal.a.slug} icon={reveal.a.icon} group={reveal.a.group} className="h-full w-full" />}
           onClose={() => setReveal(null)}

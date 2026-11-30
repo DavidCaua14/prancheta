@@ -40,7 +40,9 @@ export type IconName =
   | "gavel"
   | "shield"
   | "users"
-  | "mail";
+  | "mail"
+  | "lock"
+  | "pack";
 
 const PATHS: Record<IconName, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7M8 12h12" />,
@@ -56,6 +58,18 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
       <path d="M3.5 7l8.5 6.5L20.5 7" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5" />
+    </>
+  ),
+  pack: (
+    <>
+      <path d="M6 3.5h12l-1 2 1 2v9l-1 2 1 2H6l1-2-1-2v-9l1-2z" />
+      <path d="M12 9l1.4 2.9 3.1.4-2.3 2.1.6 3.1-2.8-1.6-2.8 1.6.6-3.1-2.3-2.1 3.1-.4z" />
     </>
   ),
   forward: <path d="M9 5l7 7-7 7M16 12H4" />,

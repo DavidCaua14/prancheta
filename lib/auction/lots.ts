@@ -12,7 +12,8 @@
  * geração (vaga 3: lotes 3, 15, 27...). Espelho em place_bid.
  */
 import { generateCard, hash32, type BaseCard, type Position } from "@/lib/cards/generate";
-import type { CardTier } from "@/lib/game-config";
+import type { AuctionTier } from "@/lib/game-config";
+import { exclusiveCard, isExclusiveLot } from "@/lib/cards/exclusive";
 
 /** Duração da rodada (o mesmo valor está em place_bid). */
 export const ROUND_SECONDS = 7200;
@@ -30,7 +31,7 @@ export const BID_WINDOW_SECONDS = 600;
 /** Moedas iniciais: ver lib/economy.ts (START_COINS). */
 export { START_COINS } from "@/lib/economy";
 
-export type LotTier = CardTier;
+export type LotTier = AuctionTier;
 
 /**
  * Lance mínimo por raridade (espelho de auction_min). Base = o que os prêmios
@@ -69,6 +70,8 @@ const lotCache = new Map<string, BaseCard>();
 
 /** A carta do lote (determinística; guardada depois da 1ª vez — a tela pede a cada segundo). */
 export function lotCard(round: number, idx: number): BaseCard {
+  // rodada negativa = carta exclusiva ganha num Pacote de Recompensa (ver 0045_packs.sql)
+  if (isExclusiveLot(round)) return exclusiveCard(idx);
   const k = `${round}:${idx}`;
   const hit = lotCache.get(k);
   if (hit) return hit;

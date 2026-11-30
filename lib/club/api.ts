@@ -27,7 +27,11 @@ export type Club = {
   coins: number;
   /** Nível do estádio, da lanchonete e da loja oficial (0–5) — só o servidor muda. */
   facilities?: number[];
-  /** Lotes do leilão arrematados (cartas extras do elenco). */
+  /** Pacotes de Recompensa guardados e contadores da garantia (0045_packs.sql) — só o servidor muda. */
+  packs?: number;
+  pity_i?: number;
+  pity_f?: number;
+  /** Lotes do leilão arrematados (cartas extras do elenco). Rodada negativa = carta exclusiva dos pacotes. */
   won: WonLot[];
   /** Quando foi lido do banco (o cache vale 5 minutos). */
   fetchedAt?: number;
@@ -74,7 +78,7 @@ export async function getMyClub(session: Session, { fresh = false } = {}): Promi
   }
   const sb = supabase();
   const [club, lots] = await Promise.all([
-    sb.from("clubs").select("id,name,tag,crest,kit,squad,lineup,league_id,league_slot,joined_round,division,xp,coins,facilities").eq("id", uid).maybeSingle(),
+    sb.from("clubs").select("id,name,tag,crest,kit,squad,lineup,league_id,league_slot,joined_round,division,xp,coins,facilities,packs,pity_i,pity_f").eq("id", uid).maybeSingle(),
     sb.from("auction_lots").select("round,idx,ends_at").eq("best_club", uid).lt("ends_at", new Date().toISOString()),
   ]);
   if (club.error) throw club.error;

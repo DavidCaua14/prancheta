@@ -1,11 +1,14 @@
 export type AvatarLook = {
   skin: string;
   hair: string;
-  hairStyle: "short" | "afro" | "mohawk" | "bald" | "long" | "cap";
+  hairStyle: "short" | "afro" | "mohawk" | "bald" | "long" | "cap" | "flattop" | "curly";
   shirt: string;
   shirtStripe?: string;
   beard?: boolean;
   headband?: string;
+  mustache?: boolean;
+  /** cor das pontas do moicano (luzes) */
+  tips?: string;
 };
 
 /**
@@ -46,7 +49,25 @@ export function PlayerAvatar({ look, className = "" }: { look: AvatarLook; class
         <path d="M26 34 Q30 18 50 20 Q70 18 74 34 Q62 28 50 30 Q38 28 26 34Z" fill={look.hair} stroke={ink} strokeWidth="2.5" />
       )}
       {look.hairStyle === "mohawk" && (
-        <path d="M42 30 L40 4 L50 12 L54 2 L60 12 L58 30Z" fill={look.hair} stroke={ink} strokeWidth="3" strokeLinejoin="round" />
+        <>
+          <path d="M42 30 L40 4 L50 12 L54 2 L60 12 L58 30Z" fill={look.hair} stroke={ink} strokeWidth="3" strokeLinejoin="round" />
+          {look.tips && <path d="M40.6 9 L40 4 L50 12 L54 2 L60 12 L59.4 16 L54 10 L50 17Z" fill={look.tips} stroke={ink} strokeWidth="2" strokeLinejoin="round" />}
+        </>
+      )}
+      {look.hairStyle === "flattop" && (
+        <>
+          <path d="M25 37 Q24 22 28 13 L31 7 L69 7 L72 13 Q76 22 75 37 Q66 25 50 26 Q35 25 25 37Z" fill={look.hair} stroke={ink} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M38 10 V17 M46 9 V16 M54 9 V16 M62 10 V17" stroke="#fff" strokeOpacity="0.18" strokeWidth="2" strokeLinecap="round" />
+        </>
+      )}
+      {look.hairStyle === "curly" && (
+        <path
+          d="M24 36 Q18 30 23 24 Q20 15 29 13 Q32 5 41 8 Q47 2 54 7 Q62 3 67 10 Q76 9 77 18 Q84 24 77 31 Q76 36 75 37 Q68 25 50 27 Q34 25 24 36Z"
+          fill={look.hair}
+          stroke={ink}
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
       )}
       {look.hairStyle === "long" && (
         <path d="M24 40 Q22 10 50 11 Q78 10 76 40 Q70 22 50 24 Q32 22 24 40Z" fill={look.hair} stroke={ink} strokeWidth="3" />
@@ -70,6 +91,7 @@ export function PlayerAvatar({ look, className = "" }: { look: AvatarLook; class
       {/* sobrancelhas */}
       <path d="M33 34 L46 36" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />
       <path d="M67 34 L54 36" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />
+      {look.mustache && <path d="M40 54 Q45 50 50 53 Q55 50 60 54 Q55 57 50 55 Q45 57 40 54Z" fill={look.hair} stroke={ink} strokeWidth="2" strokeLinejoin="round" />}
       {/* nariz e boca */}
       <path d="M50 46 Q47 53 51 54" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
       <path d="M41 58 Q50 64 59 58" fill="#7a1f2b" stroke={ink} strokeWidth="2.5" strokeLinejoin="round" />

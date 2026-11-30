@@ -8,7 +8,7 @@
  * Por que só no fim da temporada? Os jogos da liga são recalculados por todo
  * mundo: a força das cartas precisa ser a mesma do 1º ao último jogo.
  */
-import { CARD_TIERS } from "@/lib/game-config";
+import { CARD_TIERS, isExclusiveTier } from "@/lib/game-config";
 import type { MatchResult } from "@/lib/sim/engine";
 import { hash32, rng, type BaseCard } from "./generate";
 
@@ -112,6 +112,8 @@ export function cardPotential(card: BaseCard): Potential {
 
 function computePotential(card: BaseCard): Potential {
   const tier = CARD_TIERS[card.tier ?? "base"];
+  // exclusivas (Ídolo/Fenômeno) já nascem no máximo
+  if (isExclusiveTier(card.tier)) return { maxLevel: tier.maxLevel, maxOverall: card.overall, grade: 1 };
   const r = rng(hash32(`potencial:${card.seed}:${card.key}`));
   // nota de potencial: idade + sorteio (soma de 3 → concentra no meio, extremos raros)
   const noise = (r() + r() + r() - 1.5) * 0.36;
@@ -145,6 +147,7 @@ export function potentialOf(card: BaseCard): Potential {
 
 /** Carta com o nível aplicado: overall e atributos sobem até o potencial dela. */
 export function evolveCard(card: BaseCard, xp: number): BaseCard {
+  if (isExclusiveTier(card.tier)) return card;
   const pot = cardPotential(card);
   const { level } = levelFromXp(xp, pot.maxLevel);
   const overall = overallAtLevel(card.overall, pot, level);
