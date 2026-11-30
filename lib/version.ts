@@ -6,6 +6,7 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
  * de atualização obrigatória que os jogadores veem.
  */
 export const RELEASE_NOTES: string[] = [
+  "Medalhas novas nas conquistas: bronze, prata e ouro, cada uma com seu desenho",
   "Novo: Pacotes de Recompensa! Ganhe jogando e abra: moedas ou as cartas exclusivas Ídolo e Fenômeno, já no nível máximo",
   "Você ganhou 3 pacotes para estrear. Complete a coleção de 12 exclusivas no Meu clube",
   "Telas com problema agora avisam a equipe sozinhas, para corrigirmos mais rápido",

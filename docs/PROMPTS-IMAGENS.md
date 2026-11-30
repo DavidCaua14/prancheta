@@ -246,6 +246,9 @@ por cima, na parte de baixo). Deixe o terço de baixo mais calmo e escuro.
 
 ## Medalhas das conquistas — 512 × 512, fundo transparente
 
+> **Feito:** as 20 medalhas agora são desenhadas em SVG no próprio jogo (`components/achievements/MedalArt.tsx`:
+> fita do grupo, metal bronze/prata/ouro pela dificuldade e emblema próprio). Os prompts abaixo ficam só como referência.
+
 Aparecem em **Conquistas** e na **Coleção de conquistas** (Meu clube). Até a arte chegar, o jogo desenha uma medalha
 provisória com a mesma ideia. Mantenha **o mesmo formato de medalha em todas** (só muda o desenho do centro e a cor da
 fita por grupo: verde = Em campo, roxo/rosa = Temporadas, azul = Clube). Gere todas na mesma sessão. A medalha
