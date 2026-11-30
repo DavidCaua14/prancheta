@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InviteCard } from "@/components/referral/InviteCard";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CrestSvg } from "@/components/club/CrestSvg";
@@ -254,6 +255,7 @@ export function FriendsHub() {
           </>
         )}
 
+        {tab === "convidar" && <InviteCard />}
         {tab === "convidar" && (
           <section className="overflow-hidden rounded-[20px] border-[3px] border-[var(--ink)] bg-[var(--night-2)] text-white shadow-[0_5px_0_var(--ink)]">
             <div className="border-b-[3px] border-[var(--ink)] p-3">

@@ -606,6 +606,17 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
   coleção no Meu clube. Molduras `.pcard-idolo` (esmeralda e ouro com brilho) e `.pcard-fenomeno` (borda arco-íris
   girando), gemas e rostos em SVG.
 
+## Programa de convite (`0047_referrals.sql`, `lib/referral.ts`)
+
+- Link pessoal: `/?convite=<10 primeiros caracteres do id do clube>`. Aparece em **Amigos → Convidar** (`InviteCard`:
+  compartilhar, copiar, progresso de cada convidado) e vai junto no texto do **cartão da partida**.
+- Quem abre o link: o aparelho guarda o código por 7 dias (`captureInvite`) e a página inicial e a tela de entrar
+  mostram "X te convidou" (`invite_info`, aberto a visitantes). Ao criar o clube, `accept_invite` liga os dois
+  (`clubs.referred_by`) e já os faz amigos.
+- Prêmio: no 3º jogo valendo pontos (liga/copa, `match_points`; amistoso não conta) do convidado, os dois ganham
+  2 Pacotes de Recompensa (`referral_paid_at`, uma vez). Contra abuso: só clube criado há menos de 2 dias, ninguém
+  convida a si mesmo e quem convida ganha no máximo 10 prêmios a cada 30 dias. Peso: 2 colunas no clube.
+
 ## Editar o clube (`0046_club_edit.sql`)
 
 - Em **Meu clube → Editar clube** (`ClubEditor`, com as peças de `IdentityParts` compartilhadas com a criação):

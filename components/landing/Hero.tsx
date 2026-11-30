@@ -1,4 +1,5 @@
 import { Art } from "@/components/ui/Art";
+import { InviteBanner } from "@/components/referral/InviteBanner";
 import { PlayerCard } from "@/components/ui/PlayerCard";
 import { SAMPLE_CARDS } from "./sample-cards";
 
@@ -59,6 +60,7 @@ export function Hero() {
       />
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-20">
         <div className="text-center lg:text-left">
+          <InviteBanner className="mx-auto mb-5 max-w-xl text-left lg:mx-0" />
           <span className="tag">
             <span className="h-2 w-2 rounded-full bg-[var(--red)]" />
             Manager de futebol online

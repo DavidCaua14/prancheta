@@ -1,5 +1,6 @@
 "use client";
 
+import { InviteBanner } from "@/components/referral/InviteBanner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -56,6 +57,7 @@ export function LoginScreen({ mascot, banner }: { mascot: ReactNode; banner: Rea
     <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 items-center gap-8 pt-2 lg:grid-cols-[minmax(0,1fr)_300px] lg:pt-6">
       <div className="mx-auto w-full min-w-0 max-w-xl">
         <MascotTipInline mascot={mascot}>{tip}</MascotTipInline>
+        <InviteBanner className="mb-4" />
 
         <section className="overflow-hidden rounded-[24px] border-[3px] border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)] shadow-[0_6px_0_var(--ink)]">
           <div className="relative h-32 border-b-[3px] border-[var(--ink)] sm:h-44">{banner}</div>

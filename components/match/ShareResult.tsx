@@ -8,6 +8,8 @@ import { ART } from "@/lib/art-manifest";
 import type { Crest } from "@/lib/club/identity";
 import type { MatchResult } from "@/lib/sim/engine";
 import { drawResultCard, loadImage, svgToImage } from "@/lib/share/resultCard";
+import { getSession } from "@/lib/club/api";
+import { inviteUrl } from "@/lib/referral";
 
 type Side = { name: string; tag: string; crest: Crest; squad: { name: string }[] };
 
@@ -61,7 +63,12 @@ function ShareSheet({ title, home, away, result, finalStatus, mySide, badge, onC
 
   const site = typeof window === "undefined" ? "" : window.location.host;
   const [h, a] = result.score;
-  const summary = `${home.name} ${h} × ${a} ${away.name}${finalStatus && finalStatus !== "FIM" ? ` (${finalStatus.toLowerCase()})` : ""} · ${title}. Monte seu time e jogue grátis: ${typeof window === "undefined" ? "" : window.location.origin}`;
+  // o link leva o convite de quem compartilha (programa de convite)
+  const [link, setLink] = useState(typeof window === "undefined" ? "" : window.location.origin);
+  useEffect(() => {
+    void getSession().then((s) => s && setLink(inviteUrl(s.user.id)));
+  }, []);
+  const summary = `${home.name} ${h} × ${a} ${away.name}${finalStatus && finalStatus !== "FIM" ? ` (${finalStatus.toLowerCase()})` : ""} · ${title}. Monte seu time e jogue grátis: ${link}`;
 
   // gera o cartão quando os escudos estão na tela
   useEffect(() => {

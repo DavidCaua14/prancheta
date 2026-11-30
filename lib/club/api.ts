@@ -1,6 +1,7 @@
 "use client";
 
 import type { WonLot } from "@/lib/auction/lots";
+import { acceptPendingInvite } from "@/lib/referral";
 import { START_COINS } from "@/lib/economy";
 import type { Session } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabase } from "@/lib/supabase/client";
@@ -98,6 +99,8 @@ export async function createClub(
   const { error } = await supabase().from("clubs").insert({ ...input, id: club.id, name: club.name });
   if (!error) {
     writeCache(club);
+    // veio de um convite? liga os dois (e já ficam amigos)
+    await acceptPendingInvite().catch(() => null);
     return { club };
   }
   if (error.code === "23505") {
