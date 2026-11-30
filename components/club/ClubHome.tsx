@@ -73,8 +73,9 @@ function NavIcon({ icon, alt, fallback, className }: { icon: string; alt?: strin
   return (
     <ArtImg
       name={icon}
+      eager
       className={`${className} object-contain`}
-      fallback={alt ? <ArtImg name={alt} className={`${className} object-contain`} fallback={emoji} /> : emoji}
+      fallback={alt ? <ArtImg name={alt} eager className={`${className} object-contain`} fallback={emoji} /> : emoji}
     />
   );
 }
