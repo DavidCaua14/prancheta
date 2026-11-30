@@ -113,7 +113,7 @@ passes ${seg.passes.map((p) => `${p.at.toFixed(2)}→${p.to}`).join(" ")}  bola 
             </pre>
           )}
           <Feed
-            events={[...visible].reverse()}
+            events={visible}
             teams={[
               { tag: home.tag, crest: home.crest },
               { tag: away.tag, crest: away.crest },

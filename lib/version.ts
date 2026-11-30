@@ -6,6 +6,7 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
  * de atualização obrigatória que os jogadores veem.
  */
 export const RELEASE_NOTES: string[] = [
+  "Partidas no estilo dos managers clássicos: só a narração lance a lance, sem o campinho, e bem mais leves no celular",
   "Correção: o clássico da rodada não cai mais sempre no seu jogo; técnico contra técnico tem prioridade",
   "Medalhas novas nas conquistas: bronze, prata e ouro, cada uma com seu desenho, e ícone novo das conquistas no Início",
   "Novo: Pacotes de Recompensa! Ganhe jogando e abra: moedas ou as cartas exclusivas Ídolo e Fenômeno, já no nível máximo",
@@ -22,7 +23,6 @@ export const RELEASE_NOTES: string[] = [
   "Treino no celular mostra estatísticas e o seu time antes do apito; telas com erro mostram aviso em vez de ficar em branco",
   "Botão de voltar no Elenco e no Meu clube (e o voltar do celular agora volta para o Início)",
   "Presente: 5.000 moedas para todos os técnicos, para um lance forte no leilão",
-  "Partida ao vivo mais leve: gasta menos bateria, com ou sem a câmera",
   "Copas abrem 2× mais rápido, com a chave e os placares de uma vez",
   "Leilão abre mais rápido, com lotes e lances juntos, e gasta menos bateria",
   "Tela da liga abre quase 2× mais rápido e não engasga durante os jogos ao vivo",

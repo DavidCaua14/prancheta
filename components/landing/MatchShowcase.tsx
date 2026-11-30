@@ -6,16 +6,8 @@
 const HOME = { name: "Tubarões da Vila", short: "TUB", color: "var(--sky)" };
 const AWAY = { name: "Unidos do Morro", short: "UNI", color: "var(--hot)" };
 
-// Posições (campo 100 × 64) congeladas num ataque do time da casa.
-const HOME_PLAYERS: [number, number][] = [
-  [7, 32], [24, 12], [22, 28], [22, 40], [24, 54], [44, 20], [42, 44], [58, 32], [70, 14], [74, 46], [80, 30],
-];
-const AWAY_PLAYERS: [number, number][] = [
-  [94, 32], [84, 18], [86, 30], [84, 44], [78, 56], [66, 24], [64, 40], [54, 50], [48, 30], [36, 22], [34, 42],
-];
-const BALL: [number, number] = [82, 33];
-
 const FEED = [
+  { min: "70", text: "Unidos do Morro tenta reagir: Canhota cruza e o goleiro segura firme.", kind: "chance" },
   { min: "67", text: "GOOOL! Faísca recebe na área e bate cruzado. Tubarões na frente!", kind: "goal" },
   { min: "64", text: "Tubarões da Vila muda a tática: Tudo pra frente, linha adiantada. Biscoito entra no jogo.", kind: "coach" },
   { min: "58", text: "Na trave! Canhota arrisca de fora e quase empata de novo.", kind: "chance" },
@@ -25,43 +17,9 @@ const FEED = [
 
 const POINTS = [
   { title: "Narração lance a lance", text: "Igual aos managers clássicos: você lê o jogo acontecer, com gols, chances, cartões e substituições." },
-  { title: "Mexa no time durante o jogo", text: "Mude a tática e faça substituições: a mudança vale poucos minutos de jogo depois. Ligue a câmera para ver os lances no campo." },
+  { title: "Mexa no time durante o jogo", text: "Mude a tática e faça substituições: a mudança vale poucos minutos de jogo depois." },
   { title: "Ou só veja o resultado", text: "A rodada acontece no horário marcado, com ou sem você online. Seu time entra com a última escalação salva." },
 ];
-
-function Pitch() {
-  return (
-    <svg viewBox="0 0 100 64" className="pitch block w-full" aria-hidden>
-      <g fill="none" stroke="#fff" strokeWidth="0.6" opacity="0.9">
-        <rect x="2" y="2" width="96" height="60" rx="1" />
-        <line x1="50" y1="2" x2="50" y2="62" />
-        <circle cx="50" cy="32" r="8" />
-        <rect x="2" y="18" width="13" height="28" />
-        <rect x="85" y="18" width="13" height="28" />
-        <rect x="2" y="25" width="5" height="14" />
-        <rect x="93" y="25" width="5" height="14" />
-      </g>
-      <rect x="0" y="28" width="2" height="8" fill="#fff" stroke="var(--ink)" strokeWidth="0.4" />
-      <rect x="98" y="28" width="2" height="8" fill="#fff" stroke="var(--ink)" strokeWidth="0.4" />
-      {/* linha do passe */}
-      <path d="M70 14 Q78 20 82 33" fill="none" stroke="var(--sun)" strokeWidth="0.7" strokeDasharray="1.2 1.2" />
-      {[...HOME_PLAYERS.map((p, i) => ({ p, team: 0, gk: i === 0 })), ...AWAY_PLAYERS.map((p, i) => ({ p, team: 1, gk: i === 0 }))].map(
-        ({ p: [x, y], team, gk }, i) => (
-          <g key={i} transform={`translate(${x} ${y})`}>
-            <ellipse cx="0.4" cy="2.3" rx="2.1" ry="0.8" fill="rgba(0,0,0,0.25)" />
-            <circle r="2" fill={gk ? "var(--sun)" : team === 0 ? HOME.color : AWAY.color} stroke="var(--ink)" strokeWidth="0.6" />
-            <circle cx="-0.6" cy="-0.5" r="0.38" fill="var(--ink)" />
-            <circle cx="0.6" cy="-0.5" r="0.38" fill="var(--ink)" />
-          </g>
-        ),
-      )}
-      <g transform={`translate(${BALL[0]} ${BALL[1]})`}>
-        <circle r="1.2" fill="#fff" stroke="var(--ink)" strokeWidth="0.5" />
-        <circle r="0.4" fill="var(--ink)" />
-      </g>
-    </svg>
-  );
-}
 
 export function MatchShowcase() {
   return (
@@ -94,13 +52,6 @@ export function MatchShowcase() {
           </div>
         </div>
 
-        <div className="relative mt-2.5 overflow-hidden rounded-2xl border-[3px] border-[var(--ink)]">
-          <Pitch />
-          <span className="absolute left-2 top-2 rounded-lg border-2 border-[var(--ink)] bg-[var(--paper)] px-2 py-0.5 text-[0.7rem] font-extrabold text-[var(--ink)] sm:left-3 sm:top-3 sm:text-xs">
-            TUB · 4-3-3 · Tudo pra frente
-          </span>
-        </div>
-
         <figcaption className="mt-2.5 rounded-2xl border-[3px] border-[var(--ink)] bg-[var(--paper)] p-3 text-[var(--ink)]">
           <p className="text-[0.7rem] font-extrabold uppercase tracking-[0.15em] opacity-50">Narração</p>
           <ol className="mt-1 text-sm leading-snug">
@@ -115,7 +66,7 @@ export function MatchShowcase() {
                       : e.kind === "coach"
                         ? "font-bold text-[var(--purple)]"
                         : "font-bold"
-                } ${i > 2 ? "max-sm:hidden" : ""}`}
+                } ${i > 3 ? "max-sm:hidden" : ""}`}
               >
                 <span className="t-num w-7 shrink-0 text-[var(--hot)]">{e.min}&apos;</span>
                 <span className="min-w-0">{e.text}</span>

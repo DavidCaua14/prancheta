@@ -1,19 +1,15 @@
 "use client";
 
-import { serverNow } from "@/lib/time";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { MatchBoard } from "@/components/match/MatchBoard";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ShareResult } from "@/components/match/ShareResult";
-import { buildPlan, scoreAtTime, visibleEvents } from "@/lib/sim/board";
-import { CameraButton, Feed, Scoreboard, type FeedTeam, StatsPanel, liveStats, tickClock } from "@/components/match/parts";
+import { Feed, Scoreboard, type FeedTeam, StatsPanel, liveStats, tickClock } from "@/components/match/parts";
 import { Icon } from "@/components/ui/Icon";
 import { fitLevel, FORMATIONS } from "@/lib/tactics/formations";
 import { POSTURES } from "@/lib/tactics/lineup";
 import { TACTIC_GROUPS, TACTIC_LETTERS, tacticAt, type TacticLetter } from "@/lib/tactics/live";
 import { TICK_SECONDS, fmtCountdown, fmtKickoff, matchDone, type ChangeRow, type LeagueMatch } from "@/lib/league/data";
-import { useNow } from "@/lib/league/useLeague";
-import { useCamera } from "@/lib/sim/useCamera";
+import { useMatchClock } from "@/lib/sim/useMatchClock";
 import { sendMessage, type SendResult } from "@/lib/live-changes";
 
 /** Folga entre pedir a mudança e ela valer (para chegar a todos os aparelhos). */
@@ -45,15 +41,14 @@ export type LiveMatchProps = {
 
 /** Partida ao vivo (liga ou copa): placar, narração, estatísticas e mudanças do técnico. */
 export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalStatus, after, shareBadge }: LiveMatchProps) {
-  // 4× por segundo: a narração aparece junto com o lance no quadro
-  const now = useNow(250);
+  // só redesenha quando o minuto do jogo muda (antes do apito: 1× por segundo)
+  const now = useMatchClock(m.kickoff, m.kickoff + m.result.length * TICK_SECONDS * 1000, TICK_SECONDS * 1000);
   const [sheet, setSheet] = useState<null | "tatica" | "subs">(null);
   const [subOut, setSubOut] = useState<number | null>(null);
   // rascunho da tática: o técnico mexe em tudo e só envia ao salvar
   const [draft, setDraft] = useState<Record<TacticLetter, number> | null>(null);
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [camera, toggleCamera] = useCamera();
 
   useEffect(() => {
     if (!toast) return;
@@ -61,22 +56,15 @@ export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalSt
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  // quadro animado: minuto contínuo da partida (6 s por minuto)
-  const getTime = useCallback(() => (serverNow() - m.kickoff) / (TICK_SECONDS * 1000), [m.kickoff]);
-  const homeSide = useMemo(() => ({ lineup: m.homeLineup, squad: m.home.squad, tag: m.home.tag }), [m.homeLineup, m.home.squad, m.home.tag]);
-  const awaySide = useMemo(() => ({ lineup: m.awayLineup, squad: m.away.squad, tag: m.away.tag }), [m.awayLineup, m.away.squad, m.away.tag]);
-  const plan = useMemo(() => buildPlan(m.result, homeSide, awaySide, m.kickoff), [m.result, homeSide, awaySide, m.kickoff]);
-
   const before = now < m.kickoff;
   const done = matchDone(m, now);
   const tick = before ? -1 : done ? m.result.length : Math.floor((now - m.kickoff) / (TICK_SECONDS * 1000));
-  // narração e placar em sincronia com o quadro (minuto contínuo)
-  const tNow = (now - m.kickoff) / (TICK_SECONDS * 1000);
-  const visible = before ? [] : done ? m.result.events : visibleEvents(plan, m.result.events, tNow);
-  const score: [number, number] = before ? [0, 0] : done ? m.result.score : scoreAtTime(plan, m.result.events, tNow);
+  // narração lance a lance: os lances até o minuto atual (mesma lista enquanto o minuto não muda)
+  const visible = useMemo(() => (tick < 0 ? [] : tick >= m.result.length ? m.result.events : m.result.events.filter((e) => e.tick <= tick)), [m.result, tick]);
+  const score: [number, number] = before ? [0, 0] : done ? m.result.score : (visible.at(-1)?.score ?? [0, 0]);
   const mySide: 0 | 1 | null = m.home.clubId === clubId ? 0 : m.away.clubId === clubId ? 1 : null;
   const live = !before && !done;
-  const stats = liveStats(visible);
+  const stats = useMemo(() => liveStats(visible), [visible]);
 
   // meu time agora (para substituições)
   const me = mySide === null ? null : mySide === 0 ? { team: m.home, lineup: m.homeLineup } : { team: m.away, lineup: m.awayLineup };
@@ -106,12 +94,6 @@ export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalSt
     TACTIC_LETTERS.filter((l) => from[l] !== to[l]).map((l) => (l === "p" ? POSTURES[to.p].label : `${TACTIC_GROUPS[l].short} ${TACTIC_GROUPS[l].options[to[l]].label.toLowerCase()}`));
   const scheduled = nowT && plannedT && pendingAt !== null ? changedNames(nowT, plannedT) : [];
   const draftDiff = draft && plannedT ? TACTIC_LETTERS.filter((l) => draft[l] !== plannedT[l]) : [];
-  // etiquetas do quadro: a postura que está valendo agora em cada time
-  const labels = [m.homeLineup, m.awayLineup].map((l, i) => {
-    const team = i === 0 ? m.home : m.away;
-    const p = tacticAt(changes, m.round, team.clubId, l, Math.max(0, tick)).p;
-    return `${team.tag} · ${FORMATIONS[l.formation].name} · ${POSTURES[p].label}`;
-  }) as [string, string];
   const bench = me ? me.team.squad.map((_, k) => k).filter((k) => !me.lineup.xi.includes(k) && !used.has(k)) : [];
   const canAct = live && mySide !== null && tick < m.result.length - CHANGE_DELAY_TICKS - 1;
 
@@ -136,11 +118,7 @@ export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalSt
     setSubOut(null);
   }
 
-  const feedTeams: [FeedTeam, FeedTeam] = [
-    { tag: m.home.tag, crest: m.home.crest },
-    { tag: m.away.tag, crest: m.away.crest },
-  ];
-  const feed = [...visible].reverse();
+  const feedTeams = useMemo<[FeedTeam, FeedTeam]>(() => [{ tag: m.home.tag, crest: m.home.crest }, { tag: m.away.tag, crest: m.away.crest }], [m.home.tag, m.home.crest, m.away.tag, m.away.crest]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -189,12 +167,6 @@ export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalSt
             </div>
           )}
 
-          {!before && (
-            <div className="hidden justify-end lg:flex">
-              <CameraButton on={camera} onClick={toggleCamera} wide />
-            </div>
-          )}
-          {!before && camera && <MatchBoard plan={plan} getTime={getTime} labels={labels} />}
           {done && (
             <ShareResult
               title={title.replace(/ · Clássico$/, "")}
@@ -207,7 +179,7 @@ export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalSt
             />
           )}
           {done && after}
-          {!before && <Feed events={feed} teams={feedTeams} mine={mySide ?? undefined} />}
+          {!before && <Feed events={visible} teams={feedTeams} mine={mySide ?? undefined} />}
         </section>
 
         <aside className="flex flex-col gap-4">
@@ -278,7 +250,6 @@ export function LiveMatch({ clubId, m, changes, title, backHref, onSend, finalSt
             ) : (
               <span className="flex min-w-0 flex-1 items-center text-sm font-bold text-white/70">{done ? "Partida encerrada" : "Assistindo ao vivo"}</span>
             )}
-            <CameraButton on={camera} onClick={toggleCamera} />
           </div>
         </div>
       )}

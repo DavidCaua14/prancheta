@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { CrestSvg } from "@/components/club/CrestSvg";
 import { EventIcon, Icon } from "@/components/ui/Icon";
 import type { Crest } from "@/lib/club/identity";
@@ -92,61 +92,60 @@ export function Scoreboard({
 export type FeedTeam = { tag: string; crest: Crest };
 
 /**
- * Narração lance a lance. Cada lance de um time mostra o escudo e a sigla de
- * quem fez a jogada; lances neutros (apito, intervalo) deixam o espaço vazio
- * para tudo ficar alinhado.
+ * Narração lance a lance, no estilo dos manager clássicos: o lance mais novo
+ * em cima. Cada lance de um time mostra o escudo e a sigla de quem fez a
+ * jogada; lances neutros (apito, intervalo) deixam o espaço vazio.
+ *
+ * Leve: recebe os lances em ordem (do 1º ao último) e cada linha tem chave
+ * fixa (a posição do lance na partida), então um lance novo desenha UMA linha
+ * — as outras não mudam. Mostra os 40 mais recentes; o resto num toque.
  */
 type FeedProps = { events: MatchEvent[]; teams: [FeedTeam, FeedTeam]; mine?: 0 | 1 };
 
-/** Mesmos lances (os mesmos objetos, na mesma ordem)? */
-function sameEvents(a: MatchEvent[], b: MatchEvent[]) {
-  if (a === b) return true;
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
-}
+const FEED_LIMIT = 40;
+
+const FeedRow = memo(function FeedRow({ e, team, good }: { e: MatchEvent; team: FeedTeam | null; good: boolean }) {
+  const goal = e.type === "goal" || e.type === "penalty_goal";
+  return (
+    <li
+      className={`flex items-start gap-2 border-b border-[var(--ink)]/10 px-3 py-2 text-sm last:border-0 sm:gap-3 sm:px-4 ${
+        goal ? (good ? "bg-[var(--grass)]/30 font-extrabold" : "bg-[var(--red)]/15 font-extrabold") : e.type === "halftime" || e.type === "fulltime" ? "bg-[var(--cream)] font-bold" : ""
+      }`}
+    >
+      <span className="t-num w-9 shrink-0 text-[var(--hot)] sm:w-11">{e.type === "kickoff" && e.tick === 0 ? "" : clockText(e)}</span>
+      {team ? <CrestSvg crest={team.crest} tag={team.tag} className="-my-0.5 h-6 w-[22px] shrink-0" /> : <span className="w-[22px] shrink-0" aria-hidden />}
+      <EventIcon type={e.type} className="mt-px h-[18px] w-[18px] shrink-0" />
+      <span className="min-w-0 flex-1">
+        {team && <span className={`mr-1.5 rounded px-1 text-[0.62rem] font-extrabold ${e.team === 0 ? "bg-[var(--sky)]" : "bg-[var(--hot)] text-white"}`}>{team.tag}</span>}
+        {goal && e.score && <span className="t-num mr-1.5">{e.score[0]}×{e.score[1]}</span>}
+        {e.text}
+      </span>
+    </li>
+  );
+});
 
 export const Feed = memo(function Feed({ events, teams, mine }: FeedProps) {
+  const [all, setAll] = useState(false);
+  const from = all ? 0 : Math.max(0, events.length - FEED_LIMIT);
+  const rows: number[] = [];
+  for (let i = events.length - 1; i >= from; i--) rows.push(i);
   return (
     <ol className="overflow-hidden rounded-[20px] border-[3px] border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)] shadow-[0_5px_0_var(--ink)]" aria-label="Narração">
       {events.length === 0 && <li className="px-4 py-6 text-center text-sm opacity-60">A narração aparece aqui, lance a lance.</li>}
-      {events.map((e, i) => {
-        const goal = e.type === "goal" || e.type === "penalty_goal";
-        const good = mine === undefined ? e.team === 0 : e.team === mine;
-        return (
-          <li
-            key={`${e.tick}-${i}-${e.type}`}
-            className={`flex items-start gap-2 border-b border-[var(--ink)]/10 px-3 py-2 text-sm last:border-0 sm:gap-3 sm:px-4 ${
-              goal ? (good ? "bg-[var(--grass)]/30 font-extrabold" : "bg-[var(--red)]/15 font-extrabold") : e.type === "halftime" || e.type === "fulltime" ? "bg-[var(--cream)] font-bold" : ""
-            }`}
-          >
-            <span className="t-num w-9 shrink-0 text-[var(--hot)] sm:w-11">{e.type === "kickoff" && e.tick === 0 ? "" : clockText(e)}</span>
-            {e.team !== undefined ? (
-              <CrestSvg crest={teams[e.team].crest} tag={teams[e.team].tag} className="-my-0.5 h-6 w-[22px] shrink-0" />
-            ) : (
-              <span className="w-[22px] shrink-0" aria-hidden />
-            )}
-            <EventIcon type={e.type} className="mt-px h-[18px] w-[18px] shrink-0" />
-            <span className="min-w-0 flex-1">
-              {e.team !== undefined && (
-                <span className={`mr-1.5 rounded px-1 text-[0.62rem] font-extrabold ${e.team === 0 ? "bg-[var(--sky)]" : "bg-[var(--hot)] text-white"}`}>{teams[e.team].tag}</span>
-              )}
-              {e.text}
-            </span>
-          </li>
-        );
+      {rows.map((i) => {
+        const e = events[i];
+        return <FeedRow key={i} e={e} team={e.team === undefined ? null : teams[e.team]} good={mine === undefined ? e.team === 0 : e.team === mine} />;
       })}
+      {from > 0 && (
+        <li>
+          <button type="button" onClick={() => setAll(true)} className="w-full px-4 py-2.5 text-center text-sm font-extrabold text-[var(--hot)] hover:bg-[var(--ink)]/5">
+            Ver os {from} lances anteriores
+          </button>
+        </li>
+      )}
     </ol>
   );
-},
-// a tela da partida redesenha várias vezes por segundo (relógio); a narração só quando chega lance novo
-(a, b) =>
-  a.mine === b.mine &&
-  a.teams[0].tag === b.teams[0].tag &&
-  a.teams[1].tag === b.teams[1].tag &&
-  a.teams[0].crest === b.teams[0].crest &&
-  a.teams[1].crest === b.teams[1].crest &&
-  sameEvents(a.events, b.events));
+});
 
 type StatRows = [string, string | number, string | number][];
 export const StatsPanel = memo(function StatsPanel({ rows }: { rows: StatRows }) {
@@ -196,26 +195,6 @@ export function IconButton({
     >
       <Icon name={icon} className="h-5 w-5" />
       {showLabel && <span className="hidden sm:inline">{label}</span>}
-    </button>
-  );
-}
-
-/** Liga/desliga a câmera (quadro animado em campo). Acesa = amarela. */
-export function CameraButton({ on, onClick, wide = false }: { on: boolean; onClick: () => void; wide?: boolean }) {
-  const label = on ? "Desligar câmera" : "Ver em campo";
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      aria-label={label}
-      title={label}
-      className={`flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border-[3px] border-[var(--ink)] px-2.5 text-sm font-extrabold shadow-[0_3px_0_var(--ink)] transition-transform active:translate-y-0.5 ${
-        on ? "bg-[var(--sun)] text-[var(--ink)]" : "bg-[var(--paper)] text-[var(--ink)]"
-      }`}
-    >
-      <Icon name="tv" className="h-5 w-5" />
-      <span className={wide ? "inline" : "hidden sm:inline"}>{on ? "Câmera ligada" : "Câmera"}</span>
     </button>
   );
 }

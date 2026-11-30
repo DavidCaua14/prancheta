@@ -394,13 +394,13 @@ relógio das ligas/copas adiantado no banco para jogar uma temporada inteira. Ac
   já tem fresca na memória (ir e voltar do jogo não relê a chave). Abrir: ~0,89 s em 4 etapas → ~0,36 s. As linhas da
   chave recebem o placar pronto e só redesenham quando ele muda (o relógio da tela anda a cada segundo); o quadro de
   regras não redesenha: processamento com a tela parada ~38 ms → ~25–30 ms a cada 10 s. Sem as funções, caminho antigo.
-- **Tela da partida** (liga, copa, amistoso e treino): o relógio redesenha a tela 4–8× por segundo, mas a narração
-  (`Feed`), as estatísticas (`StatsPanel`) e os escudos (`CrestSvg`) são `memo` e só redesenham quando muda algo (lance
-  novo). O quadro animado (`MatchBoard`) só escreve no SVG o que se moveu (posição com 1 casa decimal, opacidade só ao
-  trocar) e só re-renderiza cartões/“GOL!” quando eles mudam. Reler as mudanças ao vivo a cada 10 s não recalcula o jogo
-  se nada mudou (`sameRoundChanges`: `withRoundChanges`/`withCupRoundChanges` devolvem o mesmo objeto). Celular, jogo
-  ao vivo, 10 s: só narração ~85 → ~42 ms de processamento; câmera ligada ~225 → ~155 ms de processamento e
-  ~115 → ~45 ms de estilo.
+- **Tela da partida** (liga, copa, amistoso e treino): só placar, narração e estatísticas, no estilo dos managers
+  clássicos (o quadro animado saiu das partidas). `useMatchClock` redesenha a tela só quando o minuto do jogo muda
+  (6 s na liga/copa; antes do apito, 1× por segundo para a contagem; depois do fim, para). Os lances visíveis são os
+  de `tick <= minuto` (mesmo array enquanto o minuto não muda). A narração (`Feed`) recebe os lances em ordem, cada
+  linha é `memo` com chave fixa (posição do lance), então um lance novo desenha uma linha só; mostra os 40 mais
+  recentes e o resto num toque. Reler as mudanças ao vivo a cada 10 s não recalcula o jogo se nada mudou
+  (`sameRoundChanges`). Celular, jogo ao vivo, 13 s: 8 mudanças na tela e nenhuma tarefa longa.
 - **Tempos** (50 simultâneos): leituras e RPCs ~0,1–0,5 s; fechar liga ~2,5 s; fechar copa ~1,3 s; cálculo da
   temporada no aparelho ~60 ms.
 
@@ -411,7 +411,7 @@ relógio das ligas/copas adiantado no banco para jogar uma temporada inteira. Ac
   botões de copiar, WhatsApp e compartilhar. O amigo abre o link, vê o convite e aceita até 30 s antes do apito.
   Sem login, o link fica guardado (`prancheta:convite`) e a sede (`/jogo`) volta para ele depois de entrar e
   montar o clube. Também dá para digitar o código na tela.
-- **Jogo**: `/amistosos/jogo?id=N` usa a mesma `LiveMatch` da liga e das copas (câmera, tática, substituições).
+- **Jogo**: `/amistosos/jogo?id=N` usa a mesma `LiveMatch` da liga e das copas (narração, tática, substituições).
   Quem convida é o mandante; empate é empate. Vale a escalação salva no apito; a força (XP) fica congelada no
   aceite; cartas do leilão contam se arrematadas até o apito. Mudanças ao vivo em `friendly_changes` (30 por
   clube, só minuto futuro); relidas a cada 10 s durante o jogo.
@@ -483,11 +483,9 @@ relógio das ligas/copas adiantado no banco para jogar uma temporada inteira. Ac
 - **Narração (padrão do jogo)**: `Feed` (`components/match/parts.tsx`) recebe `teams` (sigla + escudo) e cada
   lance de um time mostra o escudo, o ícone do lance e a sigla; lances neutros deixam a coluna vazia. Liga, copas,
   amistosos, treino e laboratório usam o mesmo componente.
-- **Câmera opcional**: por padrão a partida mostra só placar, narração e estatísticas. O botão de câmera
-  (barra de baixo no celular; acima da narração na liga/copa no desktop; nos controles do treino) liga o quadro
-  animado. A escolha fica no `localStorage` (`prancheta:camera`, via `lib/sim/useCamera.ts`); com a câmera
-  desligada o `MatchBoard` nem é montado (sem loop de animação, mais leve no celular).
-- **Quadro animado** (`lib/sim/board.ts` + `components/match/MatchBoard.tsx`), no treino, na liga e nas copas:
+- **Sem câmera**: o quadro animado saiu das partidas (pedido: só lances escritos, como os managers clássicos, e
+  mais leve). Ele continua só no laboratório interno (`/lab`).
+- **Quadro animado** (`lib/sim/board.ts` + `components/match/MatchBoard.tsx`), hoje só no laboratório:
   o motor já sabe a partida inteira, então cada minuto vira um roteiro (quem tem a bola, passes, quem chuta).
   O lance narrado no minuto T é encenado entre T−1 e T e termina junto com o texto. Coerência garantida
   por `tests/board.test.ts` (24 partidas inteiras, quadro a quadro): gol termina na rede, defesa no goleiro,

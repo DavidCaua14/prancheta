@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CrestSvg } from "@/components/club/CrestSvg";
-import { CameraButton, Feed, IconButton } from "@/components/match/parts";
-import { useCamera } from "@/lib/sim/useCamera";
+import { Feed, IconButton } from "@/components/match/parts";
 import { Icon } from "@/components/ui/Icon";
 import { getMyClub, getSession, type Club } from "@/lib/club/api";
 import { decodeCrest } from "@/lib/club/identity";
@@ -15,9 +14,7 @@ import { simulate, type Change, type MatchEvent, type MatchResult } from "@/lib/
 import { makeRival } from "@/lib/sim/rival";
 import { FORMATIONS, fitLevel } from "@/lib/tactics/formations";
 import { LINES, MARKINGS, PASSES, POSTURES, TEMPOS, WIDTHS, lineupFor } from "@/lib/tactics/lineup";
-import { MatchBoard } from "@/components/match/MatchBoard";
 import { TRAINING_SPEEDS } from "@/lib/sim/pace";
-import { buildPlan, scoreAtTime, visibleEvents } from "@/lib/sim/board";
 import { tickClock } from "@/components/match/parts";
 
 /**
@@ -60,7 +57,6 @@ export function MatchViewer() {
   const [halfDone, setHalfDone] = useState(false);
   // rascunho da tática: o técnico mexe em tudo e aplica ao salvar
   const [draft, setDraft] = useState<TrainingTactic | null>(null);
-  const [camera, toggleCamera] = useCamera();
 
   useEffect(() => {
     let alive = true;
@@ -116,42 +112,10 @@ export function MatchViewer() {
     return () => window.clearInterval(id);
   }, [playing, speed, result, limit]);
 
-  // quadro animado: minuto contínuo entre um "tique" do relógio e o próximo
-  const clockRef = useRef({ tick: 0, at: 0, running: false, ms: SPEEDS[1].ms });
-  const runningNow = playing && !!result && tick < result.length && !(tick === result.secondHalfTick - 1 && !halfDone);
-  useEffect(() => {
-    clockRef.current = { tick, at: performance.now(), running: runningNow, ms: SPEEDS[speed].ms };
-  }, [tick, runningNow, speed]);
-  const getTime = useCallback(() => {
-    const c = clockRef.current;
-    return c.running ? c.tick + Math.min(0.999, (performance.now() - c.at) / c.ms) : c.tick;
-  }, []);
-  const boardSides = useMemo(
-    () =>
-      setup && club
-        ? {
-            home: { lineup: setup.lineup, squad: setup.squad, tag: club.tag },
-            away: { lineup: setup.rival.lineup, squad: setup.rival.squad, tag: setup.rival.tag },
-          }
-        : null,
-    [setup, club],
-  );
-  const plan = useMemo(() => (result && boardSides ? buildPlan(result, boardSides.home, boardSides.away, count) : null), [result, boardSides, count]);
-  // minuto contínuo (atualiza a narração 8× por segundo enquanto o jogo corre)
-  const [fine, setFine] = useState(0);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- acompanha o relógio quando ele pula/para
-    setFine(getTime());
-    if (!runningNow) return;
-    const id = window.setInterval(() => setFine(getTime()), 125);
-    return () => window.clearInterval(id);
-  }, [runningNow, tick, getTime]);
-  const visible = useMemo(
-    () => (!result || !plan ? [] : tick >= result.length ? result.events : visibleEvents(plan, result.events, Math.max(fine, tick))),
-    [result, plan, tick, fine],
-  );
+  // narração lance a lance: os lances até o minuto atual (só muda quando o relógio anda)
+  const visible = useMemo(() => (!result ? [] : tick >= result.length ? result.events : result.events.filter((e) => e.tick <= tick)), [result, tick]);
 
-  if (!club || !setup || !result || !plan) {
+  if (!club || !setup || !result) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <span className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--ink)] border-t-[var(--sun)]" aria-label="Carregando" />
@@ -161,17 +125,14 @@ export function MatchViewer() {
 
   const { squad, lineup, rival } = setup;
   const ended = tick >= result.length;
-  const score = ended ? result.score : scoreAtTime(plan, result.events, Math.max(fine, tick));
+  const score = ended ? result.score : (visible.at(-1)?.score ?? [0, 0]);
   const halftime = !ended && !halfDone && tick === result.secondHalfTick - 1;
   const running = playing && !halftime && !ended;
   // faixa de gol: durante quase um minuto depois de a bola entrar
-  const flash =
-    running && plan
-      ? (result.events.find((e, i) => (e.type === "goal" || e.type === "penalty_goal") && fine >= plan.eventAt[i] && fine < plan.eventAt[i] + 0.9) ?? null)
-      : null;
+  // faixa de gol: no minuto em que a bola entrou
+  const flash = running ? (visible.findLast((e) => (e.type === "goal" || e.type === "penalty_goal") && e.tick === tick) ?? null) : null;
   const nowClock = tickClock(tick, result.secondHalfTick, result.length);
   const stats = liveStats(visible);
-  const feed = [...visible].reverse();
 
   // estado atual do meu time (para substituições e tática)
   const myPosture = [...changes].reverse().find((c) => c.kind === "tactic" && c.posture !== undefined && c.minute <= tick + 1);
@@ -366,20 +327,8 @@ export function MatchViewer() {
             </div>
           )}
 
-          {boardSides && camera && (
-            <div className="mb-4">
-              <MatchBoard
-                plan={plan}
-                getTime={getTime}
-                labels={[
-                  `${club.tag} · ${formation.name} · ${POSTURES[posture].label}`,
-                  `${rival.tag} · ${FORMATIONS[rival.lineup.formation].name} · ${POSTURES[rival.lineup.posture].label}`,
-                ]}
-              />
-            </div>
-          )}
           <Feed
-            events={feed}
+            events={visible}
             teams={[
               { tag: club.tag, crest: decodeCrest(club.crest) },
               { tag: rival.tag, crest: rival.crest },
@@ -457,7 +406,6 @@ export function MatchViewer() {
               <IconButton icon="swap" label="Substituir" showLabel disabled={!canChange || subsDone >= 5} onClick={() => setSheet("subs")} />
             </div>
             <span className="hidden flex-1 lg:block" />
-            <CameraButton on={camera} onClick={toggleCamera} />
             <IconButton
               icon="skip"
               label="Ir para o fim"
