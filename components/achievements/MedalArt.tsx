@@ -333,34 +333,46 @@ const EMBLEMS: Record<string, { metal: Metal; art: ReactNode }> = {
 
 export const MEDAL_SLUGS = Object.keys(EMBLEMS);
 
-/** Medalha completa (fita + metal + emblema). `locked`: em cinza. */
+/** Cores de medalha ainda não conquistada: lilás apagado, no tom do fundo do jogo. */
+const LOCKED = { ring: "#5a5296", face: "#433b80", shade: "#3a3373", rim: "#2e2760", r1: "#5a5296", r2: "#4a4388" };
+
+/**
+ * Medalha completa (fita + metal + emblema). `locked`: em tons apagados, com o
+ * emblema só em silhueta e um cadeado embaixo. A arte tem folga nas bordas
+ * (nada encosta no limite do desenho, nem o contorno).
+ */
 export function MedalArt({ slug, group, locked = false, className = "h-full w-full" }: { slug: string; group: string; locked?: boolean; className?: string }) {
   const e = EMBLEMS[slug] ?? EMBLEMS["primeira-vitoria"];
-  const m = METALS[e.metal];
-  const [r1, r2] = RIBBONS[group] ?? RIBBONS["Em campo"];
+  const m = locked ? LOCKED : METALS[e.metal];
+  const [r1, r2] = locked ? [LOCKED.r1, LOCKED.r2] : (RIBBONS[group] ?? RIBBONS["Em campo"]);
   return (
-    <svg viewBox="0 0 100 112" className={className} style={locked ? { filter: "grayscale(1) brightness(1.05) contrast(0.8)", opacity: 0.55 } : undefined} aria-hidden>
+    <svg viewBox="-3 -2 106 120" className={className} aria-hidden>
       {/* fita */}
       <path d="M26 2 H44 L56 36 H38Z" fill={r1} {...S} />
       <path d="M74 2 H56 L44 36 H62Z" fill={r2} {...S} />
-      <path d="M32 2 L43 34 M68 2 L57 34" stroke="#fff" strokeWidth="2.5" opacity="0.45" />
+      {!locked && <path d="M32 2 L43 34 M68 2 L57 34" stroke="#fff" strokeWidth="2.5" opacity="0.45" />}
       {/* argola */}
       <rect x="40" y="28" width="20" height="10" rx="4" fill={m.ring} {...S} />
       {/* medalha */}
       <circle cx="50" cy="68" r="40" fill={m.ring} {...S} strokeWidth={3.5} />
-      {/* serrilhado do aro */}
       <circle cx="50" cy="68" r="36" fill="none" stroke={m.rim} strokeWidth="2" strokeDasharray="3 3.3" opacity="0.6" />
       <circle cx="50" cy="68" r="31" fill={m.face} {...S} />
       <path d="M50 37 A31 31 0 0 1 81 68 A31 31 0 0 1 50 99Z" fill={m.shade} opacity="0.55" />
       <circle cx="50" cy="68" r="31" fill="none" {...S} />
-      {e.art}
+      {locked ? (
+        <g opacity="0.3" style={{ filter: "grayscale(1) brightness(2)" }}>
+          {e.art}
+        </g>
+      ) : (
+        e.art
+      )}
       {/* brilho */}
-      <path d="M24 56 A28 28 0 0 1 38 41" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity={locked ? 0.3 : 0.85} />
+      <path d="M24 56 A28 28 0 0 1 38 41" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity={locked ? 0.15 : 0.85} />
       {locked && (
         <g>
-          <circle cx="78" cy="94" r="12" fill="#fff" {...S} />
-          <rect x="72" y="93" width="12" height="9" rx="2" fill={INK} />
-          <path d="M74.5 93 V90 Q78 85 81.5 90 V93" fill="none" stroke={INK} strokeWidth="2.4" />
+          <circle cx="50" cy="104" r="11" fill="#fff8eb" {...S} />
+          <rect x="44" y="103" width="12" height="9" rx="2" fill={INK} />
+          <path d="M46.5 103 V100 Q50 94.5 53.5 100 V103" fill="none" stroke={INK} strokeWidth="2.4" />
         </g>
       )}
     </svg>

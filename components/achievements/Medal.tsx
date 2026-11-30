@@ -7,7 +7,7 @@ import { MedalArt } from "./MedalArt";
  */
 export function Medal({ slug, group, locked = false, className = "h-14 w-14" }: { slug: string; icon?: IconName; group: string; locked?: boolean; className?: string }) {
   return (
-    <span className={`relative inline-block shrink-0 ${locked ? "" : "drop-shadow-[0_3px_0_var(--ink)]"} ${className}`}>
+    <span className={`relative inline-flex shrink-0 items-center justify-center ${className}`}>
       <MedalArt slug={slug} group={group} locked={locked} />
     </span>
   );

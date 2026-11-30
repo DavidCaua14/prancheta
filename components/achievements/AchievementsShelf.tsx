@@ -45,15 +45,19 @@ export function AchievementsShelf() {
           <div className="h-full rounded-full bg-[var(--sun)]" style={{ width: `${(won.length / list.length) * 100}%` }} />
         </div>
       )}
-      <ul className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-5">
+      <ul className="grid grid-cols-3 gap-2 min-[400px]:grid-cols-4 sm:grid-cols-5">
         {(list ? ordered : Array.from({ length: 10 }, () => null)).map((a, i) =>
           a ? (
-            <li key={a.id} className="flex flex-col items-center text-center" title={`${a.title}: ${a.desc}`}>
-              <Medal slug={a.slug} icon={a.icon} group={a.group} locked={!a.claimed} className="h-14 w-14 sm:h-16 sm:w-16" />
-              <span className={`mt-1 line-clamp-2 text-[0.65rem] font-extrabold leading-tight ${a.claimed ? "" : "text-white/40"}`}>{a.title}</span>
+            <li
+              key={a.id}
+              className={`flex flex-col items-center rounded-2xl px-1 pb-2 pt-2 text-center ${a.claimed ? "bg-white/10 ring-2 ring-inset ring-[var(--sun)]/40" : "bg-black/20"}`}
+              title={`${a.title}: ${a.desc}`}
+            >
+              <Medal slug={a.slug} icon={a.icon} group={a.group} locked={!a.claimed} className="h-[5.2rem] w-[4.6rem]" />
+              <span className={`mt-1 flex min-h-[2.1rem] items-center text-[0.68rem] font-extrabold leading-tight ${a.claimed ? "" : "text-white/45"}`}>{a.title}</span>
             </li>
           ) : (
-            <li key={i} className="mx-auto h-14 w-14 animate-pulse rounded-full bg-white/10" />
+            <li key={i} className="h-[7.4rem] animate-pulse rounded-2xl bg-white/10" />
           ),
         )}
       </ul>
