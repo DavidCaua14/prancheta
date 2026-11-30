@@ -309,14 +309,22 @@ export function ClubTab({ club, onChanged, onSignOut }: { club: Club; onChanged:
         </Panel>
 
         {/* conta */}
-        <Panel className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="t-heading">Conta</p>
-            <p className="text-xs text-white/60">Seu clube fica salvo na nuvem.</p>
+        <Panel>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="t-heading">Conta</p>
+              <p className="text-xs text-white/60">Seu clube fica salvo na nuvem.</p>
+            </div>
+            <button type="button" onClick={onSignOut} className="btn btn-ghost btn-sm shrink-0">
+              Sair da conta
+            </button>
           </div>
-          <button type="button" onClick={onSignOut} className="btn btn-ghost btn-sm shrink-0">
-            Sair da conta
-          </button>
+          <nav aria-label="Ajuda" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-3 text-xs font-bold text-white/65">
+            <a href="/duvidas" className="hover:text-white">Dúvidas</a>
+            <a href="/suporte" className="hover:text-white">Suporte</a>
+            <a href="/termos" className="hover:text-white">Termos de uso</a>
+            <a href="/privacidade" className="hover:text-white">Privacidade</a>
+          </nav>
         </Panel>
       </div>
 

@@ -377,8 +377,8 @@ export function CreateClubWizard({ mascot, banner }: { mascot: ReactNode; banner
                     ))}
                   </dl>
                   <p className="mt-4 text-sm leading-relaxed opacity-70">
-                    Ao fundar o clube você aceita os <span className="font-bold underline">Termos de uso</span> e a{" "}
-                    <span className="font-bold underline">Política de privacidade</span>. Cada conta tem um único clube.
+                    Ao fundar o clube você aceita os <a href="/termos" target="_blank" rel="noopener" className="font-bold underline">Termos de uso</a> e a{" "}
+                    <a href="/privacidade" target="_blank" rel="noopener" className="font-bold underline">Política de privacidade</a>. Cada conta tem um único clube.
                   </p>
                   {submitError && (
                     <p role="alert" className="mt-4 rounded-xl border-[3px] border-[var(--ink)] bg-[#ffe0e0] px-4 py-2.5 text-sm font-bold">

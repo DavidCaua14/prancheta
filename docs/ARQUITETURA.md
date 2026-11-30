@@ -606,6 +606,14 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
   coleção no Meu clube. Molduras `.pcard-idolo` (esmeralda e ouro com brilho) e `.pcard-fenomeno` (borda arco-íris
   girando), gemas e rostos em SVG.
 
+## Páginas institucionais (`/duvidas`, `/termos`, `/privacidade`, `/suporte`)
+
+- Estáticas, com o cabeçalho e o rodapé do site (`components/legal/`). As perguntas ficam em `lib/faq.ts` (a página
+  inicial mostra as marcadas `home`; `/duvidas` mostra todas, por assunto). E-mail do suporte e data dos textos em
+  `lib/site.ts` (`pranchetaonline@gmail.com`).
+- Links: rodapé e menu do site, telas de entrar e de criar clube (abrem em nova aba) e painel Conta em Meu clube.
+- Excluir conta a pedido: apagar o usuário em `auth.users` apaga o clube e tudo ligado a ele (`on delete cascade`).
+
 ## Primeiros passos (`0048_first_steps.sql`, `lib/steps.ts`, `components/steps/FirstSteps.tsx`)
 
 - Cartão no topo do Início com 6 tarefas: escalação, treino, 1ª partida da liga, lance no leilão, abrir pacote,

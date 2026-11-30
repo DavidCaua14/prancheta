@@ -1,44 +1,8 @@
 import { Logo } from "@/components/ui/Logo";
 import { APP_VERSION } from "@/lib/version";
+import { FaqList } from "@/components/legal/FaqList";
+import { HOME_FAQ } from "@/lib/faq";
 
-const FAQ = [
-  {
-    q: "É parecido com o Brasfoot?",
-    a: "A ideia é a mesma: você é o técnico, monta o time e a partida é simulada. A diferença é que aqui é tudo online, os adversários são outros técnicos de verdade e você pode assistir aos jogos ao vivo e mexer no time durante a partida.",
-  },
-  {
-    q: "Preciso pagar para jogar?",
-    a: "Não. Você cria o clube, monta o elenco de cartas Base na peneira e joga ligas, copas e amistosos sem gastar nada. As cartas raras saem no leilão, com as moedas que o clube ganha em prêmios de liga e copa, nas missões semanais e na renda do estádio.",
-  },
-  {
-    q: "E se eu não estiver online na hora do jogo?",
-    a: "O jogo acontece do mesmo jeito. Seu time entra com a última escalação e tática salvas. Depois dá para rever a partida inteira, lance a lance.",
-  },
-  {
-    q: "Roda no meu celular?",
-    a: "Roda. O Prancheta foi feito para ser leve: abre no navegador, sem instalar nada, e gasta pouca internet.",
-  },
-  {
-    q: "Como as cartas evoluem?",
-    a: "Cada jogo da liga dá experiência às cartas (mais para quem joga, faz gol e vence), que entra no fim da temporada. Ao subir de nível, o overall aumenta. Cada carta tem o seu potencial — o nível e o overall máximos dela —, e só as melhores chegam ao teto da raridade: Base, Destaque, Épica ou Especial.",
-  },
-  {
-    q: "Como funciona o leilão?",
-    a: "A cada 2 horas, 12 cartas vão a leilão, e cada uma mostra o potencial dela. Todo mundo pode dar lances com as moedas do clube; cada lance novo dá mais 10 minutos para alguém cobrir. Quem tiver o maior lance no fim leva a carta, e outra entra no lugar na hora.",
-  },
-  {
-    q: "Posso jogar contra meus amigos?",
-    a: "Pode! Marque um amistoso, escolha o horário e mande o link no grupo. A partida é ao vivo, com os times e as táticas de cada um. Amistoso não vale moedas nem pontos no ranking: é só pela resenha.",
-  },
-  {
-    q: "Como funciona o ranking?",
-    a: "Só técnicos de verdade disputam. Cada vitória, empate e goleada na liga pontua logo depois do apito final, assim como cada fase vencida nas copas; título e acesso dão bônus. Quanto mais alta a divisão ou a copa, mais vale. Tem o ranking geral e o da semana.",
-  },
-  {
-    q: "Como meu clube ganha moedas?",
-    a: "Com prêmios de fim de temporada e de copa, com as missões dos eventos semanais e com a renda dos jogos em casa: invista no estádio, na lanchonete e na loja oficial para faturar a cada partida.",
-  },
-];
 
 export function Faq() {
   return (
@@ -50,24 +14,12 @@ export function Faq() {
             Perguntas <span className="text-[var(--sun)]">frequentes</span>
           </h2>
         </header>
-        <div className="grid gap-3">
-          {FAQ.map((item) => (
-            <details key={item.q} className="panel group overflow-hidden [box-shadow:0_4px_0_var(--ink)]">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-base font-extrabold sm:px-5 sm:text-lg [&::-webkit-details-marker]:hidden">
-                {item.q}
-                <span
-                  aria-hidden
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-[3px] border-[var(--ink)] bg-[var(--sun)] text-lg font-extrabold leading-none transition-transform group-open:rotate-45"
-                >
-                  +
-                </span>
-              </summary>
-              <p className="border-t-2 border-dashed border-[var(--ink)]/15 px-4 pb-4 pt-3 leading-relaxed opacity-80 sm:px-5">
-                {item.a}
-              </p>
-            </details>
-          ))}
-        </div>
+        <FaqList items={HOME_FAQ} />
+        <p className="mt-8 text-center">
+          <a href="/duvidas" className="btn btn-ghost">
+            Ver todas as dúvidas
+          </a>
+        </p>
       </div>
     </section>
   );
@@ -99,10 +51,10 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 md:flex-row">
         <Logo />
         <nav aria-label="Rodapé" className="flex flex-wrap justify-center gap-x-6 gap-y-2 font-bold">
-          <a href="#faq" className="hover:text-white">Dúvidas</a>
-          <a href="#" className="hover:text-white">Termos de uso</a>
-          <a href="#" className="hover:text-white">Privacidade</a>
-          <a href="#" className="hover:text-white">Suporte</a>
+          <a href="/duvidas" className="hover:text-white">Dúvidas</a>
+          <a href="/termos" className="hover:text-white">Termos de uso</a>
+          <a href="/privacidade" className="hover:text-white">Privacidade</a>
+          <a href="/suporte" className="hover:text-white">Suporte</a>
         </nav>
         <p className="text-center md:text-right">
           © {process.env.NEXT_PUBLIC_BUILD_YEAR} Prancheta

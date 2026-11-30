@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { MobileMenu } from "./MobileMenu";
 import { NAV } from "./nav";
@@ -6,9 +7,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b-[3px] border-[var(--ink)] bg-[var(--night-2)]">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="#topo" aria-label="Prancheta — início" className="shrink-0">
+        <Link href="/" aria-label="Prancheta — início" className="shrink-0">
           <Logo />
-        </a>
+        </Link>
         <nav aria-label="Principal" className="hidden xl:block">
           <ul className="flex items-center gap-1">
             {NAV.map((item) => (

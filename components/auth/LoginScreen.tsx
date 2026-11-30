@@ -106,8 +106,8 @@ export function LoginScreen({ mascot, banner }: { mascot: ReactNode; banner: Rea
             </ul>
 
             <p className="mt-6 text-xs leading-relaxed opacity-60">
-              Ao entrar, você aceita os <span className="underline">Termos de uso</span> e a{" "}
-              <span className="underline">Política de privacidade</span>. Usamos apenas seu e-mail e nome do Google
+              Ao entrar, você aceita os <a href="/termos" target="_blank" rel="noopener" className="font-bold underline">Termos de uso</a> e a{" "}
+              <a href="/privacidade" target="_blank" rel="noopener" className="font-bold underline">Política de privacidade</a>. Usamos apenas seu e-mail e nome do Google
               para identificar sua conta.
             </p>
           </div>
