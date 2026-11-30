@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { GiftReveal } from "@/components/club/GiftReveal";
 import { Icon } from "@/components/ui/Icon";
+import { AchievementsIcon } from "./AchievementsIcon";
 import { Medal } from "./Medal";
 import { claimAchievement, loadAchievements, type AchievementView } from "@/lib/achievements";
 import { getMyClub, getSession, type Club } from "@/lib/club/api";
@@ -66,8 +67,8 @@ export function AchievementsBoard() {
           <Link href="/jogo" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[3px] border-[var(--ink)] bg-white/10 text-white" aria-label="Voltar">
             <Icon name="back" className="h-5 w-5" />
           </Link>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[3px] border-[var(--ink)] bg-[var(--sun)]">
-            <Icon name="trophy" className="h-6 w-6" />
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border-[3px] border-[var(--ink)] bg-[var(--sun)]">
+            <AchievementsIcon className="h-10 w-10" />
           </span>
           <div className="min-w-0 flex-1 text-white">
             <p className="t-heading truncate">Conquistas</p>

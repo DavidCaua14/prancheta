@@ -27,7 +27,6 @@ import { POSTURES, lineupFor } from "@/lib/tactics/lineup";
 import { CrestSvg } from "./CrestSvg";
 import { ClubTab } from "./ClubTab";
 import { RankingTeaser } from "@/components/ranking/RankingTeaser";
-import { TemporadasTeaser } from "@/components/tp/TemporadasTeaser";
 import { AwayCard } from "@/components/daily/AwayCard";
 import { derbyIndex, fatigueLoss, fatigueOn, startStreaks } from "@/lib/league/core";
 import { DERBY_COINS } from "@/lib/scoring";
@@ -450,7 +449,6 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
               <RankingTeaser />
               {club.squad && <PacksTeaser club={club} />}
               <AchievementsTeaser />
-              <TemporadasTeaser />
             </div>
 
             {/* time titular */}

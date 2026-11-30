@@ -6,7 +6,7 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
  * de atualização obrigatória que os jogadores veem.
  */
 export const RELEASE_NOTES: string[] = [
-  "Medalhas novas nas conquistas: bronze, prata e ouro, cada uma com seu desenho",
+  "Medalhas novas nas conquistas: bronze, prata e ouro, cada uma com seu desenho, e ícone novo das conquistas no Início",
   "Novo: Pacotes de Recompensa! Ganhe jogando e abra: moedas ou as cartas exclusivas Ídolo e Fenômeno, já no nível máximo",
   "Você ganhou 3 pacotes para estrear. Complete a coleção de 12 exclusivas no Meu clube",
   "Telas com problema agora avisam a equipe sozinhas, para corrigirmos mais rápido",
@@ -18,7 +18,6 @@ export const RELEASE_NOTES: string[] = [
   "Novo: coleção de medalhas das suas conquistas no Meu clube",
   "Novo: baú diário com sequência (o 7º dia vale 300 moedas) e 3 missões por dia",
   "Novo: ao voltar, veja o que aconteceu enquanto você estava fora: jogos, tabela, leilão e moedas",
-  "Novo: Prancheta Temporadas, o modo carreira grátis com clubes reais, em site próprio",
   "Treino no celular mostra estatísticas e o seu time antes do apito; telas com erro mostram aviso em vez de ficar em branco",
   "Botão de voltar no Elenco e no Meu clube (e o voltar do celular agora volta para o Início)",
   "Presente: 5.000 moedas para todos os técnicos, para um lance forte no leilão",

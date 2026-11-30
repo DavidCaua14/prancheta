@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { AchievementsIcon } from "./AchievementsIcon";
 import { loadAchievements, type AchievementView } from "@/lib/achievements";
 
 /** Atalho na sede: quantas conquistas tem e quantas estão prontas para resgatar. */
@@ -25,8 +26,8 @@ export function AchievementsTeaser() {
       href="/conquistas"
       className={`flex items-center gap-3 rounded-2xl border-[3px] border-[var(--ink)] p-3 text-[var(--ink)] shadow-[0_4px_0_var(--ink)] transition-transform active:translate-y-1 active:shadow-[0_1px_0_var(--ink)] ${ready ? "bg-[var(--sun)]" : "bg-[var(--paper)]"}`}
     >
-      <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[var(--ink)] bg-white">
-        <Icon name="trophy" className="h-6 w-6 text-[var(--orange)]" />
+      <span className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+        <AchievementsIcon className="h-[3.6rem] w-[3.6rem] shrink-0" />
         {ready > 0 && <span className="t-num absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[var(--ink)] bg-[var(--red)] px-1 text-[0.65rem] text-white">{ready}</span>}
       </span>
       <span className="min-w-0 flex-1">
