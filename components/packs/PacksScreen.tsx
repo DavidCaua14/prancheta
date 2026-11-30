@@ -9,8 +9,8 @@ import { Icon } from "@/components/ui/Icon";
 import { EXCLUSIVES, PACK_RULES, PACK_SOURCES, exclusiveCard, ownedExclusives } from "@/lib/cards/exclusive";
 import { getMyClub, getSession, type Club } from "@/lib/club/api";
 import { decodeKit, type Kit } from "@/lib/club/identity";
-import { CARD_TIERS, type CardTier } from "@/lib/game-config";
 import { openPack, type PackResult } from "@/lib/packs";
+import type { CardTier } from "@/lib/game-config";
 import { PackArt } from "./PackArt";
 import { PackOpening } from "./PackOpening";
 import { POSITION_NAMES } from "@/lib/cards/generate";
@@ -73,10 +73,6 @@ export function PacksScreen() {
   }
 
   const packs = club.packs ?? 0;
-  const missI = EXCLUSIVES.filter((d) => d.tier === "idolo" && !owned.has(d.id)).length;
-  const missF = EXCLUSIVES.filter((d) => d.tier === "fenomeno" && !owned.has(d.id)).length;
-  const toI = Math.max(1, PACK_RULES.pityIdolo - (club.pity_i ?? 0));
-  const toF = Math.max(1, PACK_RULES.pityFenomeno - (club.pity_f ?? 0));
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -123,12 +119,6 @@ export function PacksScreen() {
               </p>
             </div>
           </div>
-        </section>
-
-        {/* garantia */}
-        <section className="grid gap-3 sm:grid-cols-2">
-          <Pity tier="idolo" left={toI} total={PACK_RULES.pityIdolo} chance={PACK_RULES.chance.idolo} complete={missI === 0} />
-          <Pity tier="fenomeno" left={toF} total={PACK_RULES.pityFenomeno} chance={PACK_RULES.chance.fenomeno} complete={missF === 0} />
         </section>
 
         {/* coleção */}
@@ -191,29 +181,6 @@ export function PacksScreen() {
           onClose={() => setOpening(null)}
         />
       )}
-    </div>
-  );
-}
-
-function Pity({ tier, left, total, chance, complete }: { tier: CardTier; left: number; total: number; chance: number; complete: boolean }) {
-  const fen = tier === "fenomeno";
-  const pct = Math.round(((total - left) / total) * 100);
-  return (
-    <div className="rounded-[20px] border-[3px] border-[var(--ink)] bg-[var(--night-2)] p-4 text-white shadow-[0_4px_0_var(--ink)]">
-      <div className="flex items-center gap-3">
-        <span className="h-10 w-10 shrink-0">
-          <ExclusiveGem tier={tier} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-extrabold leading-tight">{CARD_TIERS[tier].label}</p>
-          <p className="text-xs text-white/65">
-            {complete ? "Coleção completa!" : left <= 1 ? "Garantido no próximo pacote!" : `Garantido em até ${left} pacotes`} · {String(chance * 100).replace(".", ",")}% por pacote
-          </p>
-        </div>
-      </div>
-      <div className="mt-3 h-3 overflow-hidden rounded-full border-2 border-[var(--ink)] bg-black/40">
-        <div className={`h-full rounded-full ${fen ? "bg-[linear-gradient(90deg,#ff4f8b,#ffd23f,#3ec5ff,#8b5cf6)]" : "bg-[linear-gradient(90deg,#22c55e,#ffd23f)]"}`} style={{ width: `${complete ? 100 : pct}%` }} />
-      </div>
     </div>
   );
 }
