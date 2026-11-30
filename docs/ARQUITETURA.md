@@ -606,6 +606,16 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
   coleção no Meu clube. Molduras `.pcard-idolo` (esmeralda e ouro com brilho) e `.pcard-fenomeno` (borda arco-íris
   girando), gemas e rostos em SVG.
 
+## Primeiros passos (`0048_first_steps.sql`, `lib/steps.ts`, `components/steps/FirstSteps.tsx`)
+
+- Cartão no topo do Início com 6 tarefas: escalação, treino, 1ª partida da liga, lance no leilão, abrir pacote,
+  adicionar amigo. Cada uma tem botão para a tela certa e dá 50 moedas; com todas, +200 moedas e 1 Pacote de
+  Recompensa. Some ao resgatar o prêmio final ou se o técnico dispensar.
+- Peso: só `clubs.steps` (bits: feitas 0–5, resgatadas 6–11, final 12, dispensado 13). As tarefas são marcadas por
+  gatilhos no que o jogo já grava (escalação salva, `packs` diminuiu, `match_points`, liderar lote em `auction_lots`,
+  `friendships`); o treino roda no aparelho e avisa com `mark_training`. Quem já jogava teve o que dava para saber
+  marcado na migração. O cartão lê só a coluna `steps` ao abrir e ao voltar para a aba.
+
 ## Programa de convite (`0047_referrals.sql`, `lib/referral.ts`)
 
 - Link pessoal: `/?convite=<10 primeiros caracteres do id do clube>`. Aparece em **Amigos → Convidar** (`InviteCard`:

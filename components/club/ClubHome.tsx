@@ -32,6 +32,7 @@ import { derbyIndex, fatigueLoss, fatigueOn, startStreaks } from "@/lib/league/c
 import { DERBY_COINS } from "@/lib/scoring";
 import { AchievementsTeaser } from "@/components/achievements/AchievementsTeaser";
 import { PacksTeaser } from "@/components/packs/PacksTeaser";
+import { FirstSteps } from "@/components/steps/FirstSteps";
 import { DailyPanel } from "@/components/daily/DailyPanel";
 import { claimGifts, collectHomeIncome } from "@/lib/club/structure";
 import { GiftReveal } from "@/components/club/GiftReveal";
@@ -354,6 +355,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
         {tab === "inicio" && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
             <div className="flex min-w-0 flex-col gap-4">
+              {club.squad && <FirstSteps clubId={club.id} onReward={() => void reload({ fresh: true })} />}
               <AwayCard clubId={club.id} pos={leagueInfo?.pos ?? null} coins={club.coins ?? 0} />
               {/* próxima partida (liga) */}
               <Panel className="relative overflow-hidden !p-0">

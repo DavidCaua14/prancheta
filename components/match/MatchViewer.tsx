@@ -16,6 +16,7 @@ import { FORMATIONS, fitLevel } from "@/lib/tactics/formations";
 import { LINES, MARKINGS, PASSES, POSTURES, TEMPOS, WIDTHS, lineupFor } from "@/lib/tactics/lineup";
 import { TRAINING_SPEEDS } from "@/lib/sim/pace";
 import { tickClock } from "@/components/match/parts";
+import { markTraining } from "@/lib/steps";
 
 /**
  * Velocidade do treino (ms por minuto de jogo). A liga e as copas andam a
@@ -111,6 +112,12 @@ export function MatchViewer() {
     }, SPEEDS[speed].ms);
     return () => window.clearInterval(id);
   }, [playing, speed, result, limit]);
+
+  // fim do treino: conta para os Primeiros passos
+  const trainingOver = !!result && tick >= result.length;
+  useEffect(() => {
+    if (trainingOver) void markTraining();
+  }, [trainingOver]);
 
   // narração lance a lance: os lances até o minuto atual (só muda quando o relógio anda)
   const visible = useMemo(() => (!result ? [] : tick >= result.length ? result.events : result.events.filter((e) => e.tick <= tick)), [result, tick]);
