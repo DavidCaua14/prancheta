@@ -8,18 +8,20 @@ Para refazer depois de mudar algo: abra `/lab/divulgacao` com o jogo rodando e t
 
 | Rede | Nome de exibição | @ (usuário) |
 |---|---|---|
-| X (Twitter) | `Prancheta Online ⚽` | `@pranchetaonline` |
-| TikTok | `Prancheta Online ⚽` | `@pranchetaonline` |
+| X (Twitter) | `Prancheta ⚽` | `@pranchetafut` |
+| TikTok | `Prancheta ⚽` | `@pranchetafut` |
 
-Se o @ estiver ocupado: `@jogueprancheta` ou `@pranchetaoficial`. Use o mesmo @ nas duas redes.
+O perfil é da marca **Prancheta** (os dois jogos: Online e Temporadas), por isso o nome não leva "Online".
+`@pranchetaonline` já existe no X. Alternativas (o X aceita no máximo 15 caracteres: letras, números e `_`):
+`@pranchetafut`, `@pranchetajogos`, `@pranchetagames`, `@jogueprancheta`, `@pranchetabr`. Use o mesmo @ nas duas redes.
 
 ## Parte 2 — Bio e link
 
 - **X** (até 160 caracteres):
-  `O manager de futebol clássico, agora online: monte o time, arme a tática e enfrente técnicos de verdade, ao vivo. Grátis, no navegador. ⚽📋`
+  `Jogos de técnico de futebol ⚽📋 Online: enfrente técnicos de verdade, ao vivo. Temporadas: carreira com clubes reais. Grátis, no navegador.`
 - **TikTok** (até 80 caracteres):
-  `Manager de futebol online e grátis ⚽ Jogue no navegador 👇`
-- **Link** (nas duas): `https://prancheta-two.vercel.app`
+  `Jogos de técnico de futebol ⚽ Grátis, no navegador 👇`
+- **Link** (nas duas): `https://prancheta-two.vercel.app` (o Online). O Temporadas vai nas postagens e no post fixado.
 
 ## Parte 3 — Foto de perfil (X e TikTok)
 
