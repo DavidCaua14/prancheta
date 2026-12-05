@@ -47,7 +47,7 @@ como referência: "Se você jogava Brasfoot no PC...", "Lembra do Brasfoot? Imag
 - 19 s, 1080 × 1920 (9:16), 30 fps, com trilha original (sem direitos de terceiros).
 - Cenas: gancho ("Se você jogava Brasfoot no PC...") → criar o clube → tática → jogo ao vivo → leilão → pacote com
   Fenômeno → Várzea à Liga das Lendas → chamada ("Grátis, no navegador · Link no perfil").
-- Textos curtos no topo; telas do jogo inteiras, numa moldura de celular, fora das áreas que o TikTok cobre
+- Textos curtos no topo; telas do jogo inteiras, numa moldura de celular,, centralizadas e fora das áreas que o TikTok cobre
   (botões à direita e legenda embaixo).
 - Como refazer: capturar as telas em `public/promo-video/` (430 × 760, escala 3), abrir `/lab/video` e exportar cada
   cena (`data-scene`) em PNG para uma pasta `scenes/`, depois `python3 scripts/promo/build.py <pasta>` (gera a música
