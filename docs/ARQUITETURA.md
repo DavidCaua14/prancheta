@@ -648,8 +648,9 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
   aviso: busca o pagamento na API do Mercado Pago e só credita se aprovado, em BRL e com o valor do pacote
   (`credit_pack`, só service role, idempotente pelo id do pagamento). Devolução/estorno: `mark_payment` anota (a
   retirada dos itens é manual). Sem o segredo `MP_ACCESS_TOKEN`, as duas respondem 503 e a loja mostra "em breve".
-- **Ligar os pagamentos:** Supabase → Edge Functions → Secrets → `MP_ACCESS_TOKEN` = Access Token de produção do
-  Mercado Pago. Para testar antes, use o token de teste e os cartões de teste do Mercado Pago.
+- **Pagamentos ligados (produção):** segredo `MP_ACCESS_TOKEN` no Supabase (Edge Functions → Secrets) com o Access
+  Token de produção da aplicação "Prancheta" no Mercado Pago. Token de teste (`TEST-...`) usa o sandbox sozinho.
+  Para trocar o token: renove no painel do Mercado Pago e edite o segredo no Supabase (não precisa publicar nada).
 
 ## Pacotes de cartas Mito (`0050_card_packs.sql`, `MITOS` em `lib/cards/exclusive.ts`, `CARD_PACKS` em `lib/cosmetics.ts`)
 

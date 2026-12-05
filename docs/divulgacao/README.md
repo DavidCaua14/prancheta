@@ -8,11 +8,11 @@ Para refazer depois de mudar algo: abra `/lab/divulgacao` com o jogo rodando e t
 
 | Rede | Nome de exibição | @ (usuário) |
 |---|---|---|
-| X (Twitter) | `Prancheta ⚽` | `@pranchetafut` |
-| TikTok | `Prancheta ⚽` | `@pranchetafut` |
+| X (Twitter) | `Prancheta ⚽` | `@jogueprancheta` |
+| TikTok | `Prancheta ⚽` | `@jogueprancheta` |
 
 O perfil é da marca **Prancheta** (os dois jogos: Online e Temporadas), por isso o nome não leva "Online".
-`@pranchetaonline` já existe no X. Alternativas (o X aceita no máximo 15 caracteres: letras, números e `_`):
+`@pranchetaonline` já existe no X; o escolhido foi `@jogueprancheta`. Outras opções (o X aceita no máximo 15 caracteres: letras, números e `_`):
 `@pranchetafut`, `@pranchetajogos`, `@pranchetagames`, `@jogueprancheta`, `@pranchetabr`. Use o mesmo @ nas duas redes.
 
 ## Parte 2 — Bio e link
