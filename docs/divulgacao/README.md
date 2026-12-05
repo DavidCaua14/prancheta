@@ -39,3 +39,14 @@ Se o @ estiver ocupado: `@jogueprancheta` ou `@pranchetaoficial`. Use o mesmo @ 
 "Brasfoot" é marca de outro jogo. Para não arriscar denúncia de marca (que pode derrubar o perfil), o nome, o @, a bio,
 a foto e a capa NÃO usam a palavra — falam em "manager clássico do PC". A comparação fica nas postagens e vídeos,
 como referência: "Se você jogava Brasfoot no PC...", "Lembra do Brasfoot? Imagina ele online e ao vivo".
+
+## Vídeo curto do TikTok (`prancheta-tiktok.mp4`)
+
+- 19 s, 1080 × 1920 (9:16), 30 fps, com trilha original (sem direitos de terceiros).
+- Cenas: gancho ("Se você jogava Brasfoot no PC...") → criar o clube → tática → jogo ao vivo → leilão → pacote com
+  Fenômeno → Várzea à Liga das Lendas → chamada ("Grátis, no navegador · Link no perfil").
+- Textos curtos no topo; telas do jogo inteiras, numa moldura de celular, fora das áreas que o TikTok cobre
+  (botões à direita e legenda embaixo).
+- Como refazer: capturar as telas em `public/promo-video/` (430 × 760, escala 3), abrir `/lab/video` e exportar cada
+  cena (`data-scene`) em PNG para uma pasta `scenes/`, depois `python3 scripts/promo/build.py <pasta>` (gera a música
+  com `music.py` e monta o vídeo com ffmpeg).
