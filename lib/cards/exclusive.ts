@@ -13,7 +13,7 @@ import { FIELD_LABELS, GK_LABELS, PROFILES, hash32, rng, weighted, type BaseCard
 
 export type ExclusiveDef = {
   id: number;
-  tier: "idolo" | "fenomeno";
+  tier: "idolo" | "fenomeno" | "mito";
   name: string;
   position: Position;
   overall: number;
@@ -39,6 +39,21 @@ export const EXCLUSIVES: ExclusiveDef[] = [
   { id: 9, tier: "fenomeno", name: "Vendaval", position: "LE", overall: 94, age: 23, foot: "E", style: "Atravessa o campo sozinho", look: look("#a66a3f", "#1b1038", "long", { headband: "#3ec5ff" }) },
   { id: 10, tier: "fenomeno", name: "Cometa Arruda", position: "MEI", overall: 95, age: 26, foot: "E", style: "Drible e gol de longe", look: look("#f5d0b0", "#a83a1a", "mohawk", { tips: "#ff9d2e" }) },
   { id: 11, tier: "fenomeno", name: "Raio Moreira", position: "ATA", overall: 97, age: 25, foot: "D", style: "Artilheiro nato", look: look("#5b3a26", "#1b1038", "flattop", { headband: "#ffd23f" }) },
+];
+
+/**
+ * Cartas Mito (ids 12+): vendidas nos pacotes de cartas da Loja, com conteúdo
+ * fixo (a carta é mostrada antes da compra — nada de sorteio). Mesma força de
+ * um Fenômeno, já no nível máximo, com visual próprio (preto, vermelho e ouro).
+ * Coleção do mês: hoje fixa; para trocar, adicione novos ids e pacotes.
+ */
+export const MITOS: ExclusiveDef[] = [
+  { id: 12, tier: "mito", name: "Tufão Lacerda", position: "ATA", overall: 97, age: 26, foot: "D", style: "Finaliza de qualquer jeito", look: look("#8d5a3b", "#1b1038", "flattop", { headband: "#d7263d" }) },
+  { id: 13, tier: "mito", name: "Gigante Paiva", position: "GOL", overall: 96, age: 30, foot: "D", style: "Fecha o gol", look: look("#e9b98f", "#2a1a10", "short", { beard: true }) },
+  { id: 14, tier: "mito", name: "Cérebro Antunes", position: "MEI", overall: 96, age: 28, foot: "E", style: "Enxerga o passe que ninguém vê", look: look("#c68b5e", "#1b1038", "curly", { mustache: true }) },
+  { id: 15, tier: "mito", name: "Turbina Dantas", position: "PE", overall: 95, age: 22, foot: "E", style: "Arrancada que ninguém alcança", look: look("#5b3a26", "#1b1038", "mohawk", { tips: "#d7263d" }) },
+  { id: 16, tier: "mito", name: "Rochedo Brandão", position: "ZAG", overall: 95, age: 29, foot: "D", style: "Ninguém passa", look: look("#a66a3f", "#1b1038", "bald", { beard: true }) },
+  { id: 17, tier: "mito", name: "Motor Quaresma", position: "VOL", overall: 95, age: 25, foot: "D", style: "Corre o jogo inteiro", look: look("#f5d0b0", "#5a3418", "long", { headband: "#ffd23f" }) },
 ];
 
 /** Regras dos pacotes (espelho de open_pack e dos gatilhos em 0045_packs.sql). */
@@ -71,7 +86,7 @@ const cache = new Map<number, BaseCard>();
 export function exclusiveCard(id: number): BaseCard {
   const hit = cache.get(id);
   if (hit) return hit;
-  const d = EXCLUSIVES[id] ?? EXCLUSIVES[0];
+  const d = EXCLUSIVES[id] ?? MITOS.find((m) => m.id === id) ?? EXCLUSIVES[0];
   const r = rng(hash32(`exclusiva:v1:${d.id}`));
   const prof = PROFILES[d.position];
   let raw = prof.off.map((o) => d.overall + o + Math.round((r() - 0.5) * 6));

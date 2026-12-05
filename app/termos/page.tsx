@@ -26,7 +26,7 @@ export default function TermosPage() {
         <ul>
           <li>Moedas, cartas, Pacotes de Recompensa, Fichas, medalhas e demais itens são virtuais e existem só dentro do jogo.</li>
           <li>Eles não têm valor em dinheiro, não podem ser vendidos, trocados por dinheiro nem transferidos para outra conta.</li>
-          <li>Moedas, cartas e Pacotes de Recompensa só se ganham jogando: não são vendidos.</li>
+          <li>Pacotes de Recompensa (que têm prêmio sorteado) só se ganham jogando: não são vendidos.</li>
           <li>
             Podemos ajustar regras, preços e prêmios do jogo para manter o equilíbrio (por exemplo, valores do leilão ou chances
             dos pacotes).
@@ -36,20 +36,22 @@ export default function TermosPage() {
         <LegalH>4. Loja e compras</LegalH>
         <ul>
           <li>
-            A Loja vende apenas <b>itens visuais</b> (Fichas, cores de nome, selos, molduras e estilos de carta). Eles mudam só a
-            aparência e não dão nenhuma vantagem nas partidas, no leilão ou no ranking.
+            A Loja vende <b>pacotes de cartas</b> (cartas Mito, moedas do jogo, Fichas e estilos) e <b>itens visuais</b> (cores de
+            nome, selos, molduras e estilos de carta). As cartas Mito têm a força das cartas mais raras do jogo e podem ajudar nas
+            partidas; os itens visuais mudam só a aparência.
           </li>
-          <li>Cada pacote tem conteúdo fixo, mostrado antes da compra. Não há sorteio pago.</li>
+          <li>Cada pacote tem conteúdo fixo, mostrado antes da compra: as cartas que vêm nele estão na vitrine. Não há sorteio pago.</li>
           <li>
             O pagamento é feito pelo Mercado Pago (Pix ou cartão). Não recebemos nem guardamos dados do seu cartão. Os itens são
             entregues na sua conta assim que o Mercado Pago confirma o pagamento.
           </li>
           <li>
-            Você pode pedir o reembolso em até 7 dias depois da compra pelo e-mail do suporte, desde que as Fichas do pacote ainda
-            não tenham sido usadas. No reembolso, as Fichas e os itens do pacote são retirados da conta.
+            Você pode pedir o reembolso em até 7 dias depois da compra pelo e-mail do suporte, desde que as Fichas e as moedas do
+            pacote ainda não tenham sido usadas. No reembolso, as cartas, as Fichas, as moedas e os itens do pacote são retirados
+            da conta.
           </li>
           <li>
-            Se a conta for excluída ou bloqueada por quebra destas regras, as Fichas e os itens são perdidos. Se o jogo for
+            Se a conta for excluída ou bloqueada por quebra destas regras, as cartas, as Fichas e os itens são perdidos. Se o jogo for
             encerrado, avisaremos com antecedência no próprio jogo.
           </li>
           <li>Se você tem menos de 18 anos, só compre com a autorização dos seus pais ou responsáveis.</li>

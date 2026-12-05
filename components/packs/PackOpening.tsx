@@ -89,7 +89,7 @@ export function PackOpening({
 
   const card = result?.kind === "card" ? exclusiveCard(result.card) : null;
   const def = result?.kind === "card" ? EXCLUSIVES[result.card] : null;
-  const glow = !result ? undefined : result.kind === "coins" ? "coins" : def!.tier;
+  const glow = !result ? undefined : result.kind === "coins" ? "coins" : def!.tier === "idolo" ? "idolo" : "fenomeno";
   const fen = def?.tier === "fenomeno";
   const tierCount = def ? EXCLUSIVES.filter((x) => x.tier === def.tier).length : 0;
   const tierOwned = def ? EXCLUSIVES.filter((x) => x.tier === def.tier && owned.has(x.id)).length : 0;

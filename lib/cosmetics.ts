@@ -31,8 +31,9 @@ export const COSMETICS: Cosmetic[] = [
 ];
 export const cosmetic = (id: number) => COSMETICS.find((c) => c.id === id) ?? null;
 
-export type PackId = "varzea" | "acesso" | "seriea" | "lendas" | "fenomenal";
-export type ShopPack = { id: PackId; name: string; price: number; fichas: number; items: number[]; tag?: string };
+export type PackId = "varzea" | "acesso" | "seriea" | "lendas" | "fenomenal" | "c-estreia" | "c-titular" | "c-craque" | "c-estrela" | "c-mito";
+/** Pacote pago: conteúdo fixo. `cards` = cartas Mito (ids de lib/cards/exclusive.ts), `coins` = moedas do jogo. */
+export type ShopPack = { id: PackId; name: string; price: number; fichas: number; items: number[]; coins?: number; cards?: number[]; tag?: string };
 
 /** Os 5 pacotes pagos: conteúdo fixo, mostrado antes da compra. */
 export const SHOP_PACKS: ShopPack[] = [
@@ -42,6 +43,17 @@ export const SHOP_PACKS: ShopPack[] = [
   { id: "lendas", name: "Pacote Lendas", price: 34.9, fichas: 4500, items: [33, 14] },
   { id: "fenomenal", name: "Pacote Fenomenal", price: 49.9, fichas: 7000, items: [34, 23], tag: "O mais bonito" },
 ];
+
+/** Coleção do mês: pacotes de cartas Mito (fixa por enquanto; para trocar, mude a lista e pack_info no SQL). */
+export const CARD_COLLECTION = { name: "Coleção de Lançamento", note: "Cartas Mito: a força de um Fenômeno, já no nível máximo" };
+export const CARD_PACKS: ShopPack[] = [
+  { id: "c-estreia", name: "Pacote Estreia", price: 2.9, cards: [16], fichas: 100, coins: 1000, items: [] },
+  { id: "c-titular", name: "Pacote Titular", price: 6.9, cards: [15], fichas: 300, coins: 3000, items: [] },
+  { id: "c-craque", name: "Pacote Craque", price: 12.9, cards: [17], fichas: 700, coins: 6000, items: [31] },
+  { id: "c-estrela", name: "Pacote Estrela", price: 24.9, cards: [13, 14], fichas: 1500, coins: 12000, items: [32], tag: "Mais vendido" },
+  { id: "c-mito", name: "Pacote Mito", price: 44.9, cards: [12, 13, 14], fichas: 3500, coins: 25000, items: [34], tag: "Melhor valor" },
+];
+export const ALL_PACKS: ShopPack[] = [...CARD_PACKS, ...SHOP_PACKS];
 
 export type Look = { cor: number; selo: number; moldura: number };
 export function parseLook(v: string | null | undefined): Look {

@@ -5,7 +5,7 @@
  * idempotente: o mesmo pagamento credita uma vez). Responde 200 sempre que
  * entendeu o aviso, para o Mercado Pago não ficar reenviando.
  */
-import { SHOP_PACKS } from "../../../lib/cosmetics";
+import { ALL_PACKS } from "../../../lib/cosmetics";
 
 declare const Deno: { env: { get(k: string): string | undefined }; serve: (h: (r: Request) => Promise<Response>) => void };
 
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   const pay = (await res.json()) as { status: string; currency_id: string; transaction_amount: number; external_reference?: string };
 
   const [club, pack] = (pay.external_reference ?? "").split("|");
-  const p = SHOP_PACKS.find((x) => x.id === pack);
+  const p = ALL_PACKS.find((x) => x.id === pack);
   if (!club || !p) return ok({ ignorado: "referência" });
 
   if (pay.status === "approved" && pay.currency_id === "BRL" && pay.transaction_amount >= p.price) {

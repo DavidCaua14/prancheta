@@ -41,3 +41,19 @@ test("rodada negativa no leilão = carta exclusiva, na ordem de chegada", () => 
   assert.equal(cards[14].name, "Vendaval");
   assert.equal(cards[15].tier !== "fenomeno", true);
 });
+
+test("cartas Mito: força de Fenômeno, nível máximo e pacotes com conteúdo fixo", async () => {
+  const { MITOS } = await import("@/lib/cards/exclusive");
+  const { CARD_PACKS } = await import("@/lib/cosmetics");
+  for (const m of MITOS) {
+    const c = exclusiveCard(m.id);
+    assert.equal(c.tier, "mito");
+    assert.ok(c.overall >= 95 && c.overall <= CARD_TIERS.fenomeno.maxOverall, m.name);
+    assert.equal(evolveCard(c, 9999).overall, c.overall);
+  }
+  assert.equal(lotCard(-99, 12).name, "Tufão Lacerda");
+  const ids = new Set(MITOS.map((m) => m.id));
+  for (const p of CARD_PACKS) assert.ok((p.cards ?? []).length > 0 && p.cards!.every((i) => ids.has(i)), p.id);
+  const s = [...CARD_PACKS].sort((a, b) => a.price - b.price);
+  assert.ok(s[0].price < 5, "tem pacote barato");
+});

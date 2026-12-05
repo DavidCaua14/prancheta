@@ -6,7 +6,7 @@
  * Precisa do segredo MP_ACCESS_TOKEN (Supabase → Edge Functions → Secrets).
  * Sem ele, responde 503 e a loja mostra "pagamentos em breve".
  */
-import { SHOP_PACKS } from "../../../lib/cosmetics";
+import { ALL_PACKS } from "../../../lib/cosmetics";
 
 declare const Deno: { env: { get(k: string): string | undefined }; serve: (h: (r: Request) => Promise<Response>) => void };
 
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   const user = (await who.json()) as { id: string; email?: string };
 
   const { pack } = (await req.json().catch(() => ({}))) as { pack?: string };
-  const p = SHOP_PACKS.find((x) => x.id === pack);
+  const p = ALL_PACKS.find((x) => x.id === pack);
   if (!p) return reply(400, { error: "pacote" });
 
   const origin = req.headers.get("origin") ?? "";
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     method: "POST",
     headers: { Authorization: `Bearer ${MP}`, "Content-Type": "application/json", "X-Idempotency-Key": crypto.randomUUID() },
     body: JSON.stringify({
-      items: [{ id: p.id, title: `Prancheta — ${p.name}`, description: `${p.fichas} Fichas e itens visuais`, quantity: 1, currency_id: "BRL", unit_price: p.price }],
+      items: [{ id: p.id, title: `Prancheta — ${p.name}`, description: p.cards?.length ? `${p.cards.length} carta(s) Mito, ${p.fichas} Fichas e moedas` : `${p.fichas} Fichas e itens visuais`, quantity: 1, currency_id: "BRL", unit_price: p.price }],
       payer: user.email ? { email: user.email } : undefined,
       external_reference: `${user.id}|${p.id}`,
       notification_url: `${URL_}/functions/v1/mp-webhook`,

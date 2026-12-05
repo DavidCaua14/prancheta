@@ -33,6 +33,7 @@ import { DERBY_COINS } from "@/lib/scoring";
 import { AchievementsTeaser } from "@/components/achievements/AchievementsTeaser";
 import { PacksTeaser } from "@/components/packs/PacksTeaser";
 import { FirstSteps } from "@/components/steps/FirstSteps";
+import { MitoTeaser } from "@/components/shop/MitoTeaser";
 import { parseCardStyles } from "@/lib/cosmetics";
 import { DailyPanel } from "@/components/daily/DailyPanel";
 import { claimGifts, collectHomeIncome } from "@/lib/club/structure";
@@ -279,6 +280,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
   const cardStyles = parseCardStyles(club.card_styles);
   const progress = (
     <>
+      {club.squad && <MitoTeaser kit={kit} tag={club.tag} />}
       <RankingTeaser />
       {club.squad && <PacksTeaser club={club} />}
       <AchievementsTeaser />
@@ -516,6 +518,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
         {tab === "elenco" && (
           <div className="flex flex-col gap-4">
             <BackBar title="Elenco" onBack={() => setTab("inicio")} />
+            <MitoTeaser kit={kit} tag={club.tag} compact />
             <Panel className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[3px] border-[var(--ink)] bg-[var(--sun)] text-[var(--ink)]">
                 <Icon name="bolt" className="h-6 w-6" />

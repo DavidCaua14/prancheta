@@ -36,7 +36,7 @@ export default function PrivacidadePage() {
           <li>Fazer o jogo funcionar: seu clube, as partidas, o ranking, o leilão e a lista de amigos.</li>
           <li>Mostrar o nome, a sigla e o escudo do seu clube a outros técnicos (tabelas, partidas, ranking e leilão).</li>
           <li>Corrigir erros, evitar fraudes e manter o jogo equilibrado.</li>
-          <li>Entregar os itens comprados na Loja e atender pedidos de reembolso.</li>
+          <li>Entregar as cartas e os itens comprados na Loja e atender pedidos de reembolso.</li>
           <li>Responder quando você entra em contato com o suporte.</li>
         </ul>
         <p>Seu e-mail não aparece para outros técnicos. Não vendemos seus dados e não usamos anúncios nem rastreadores de publicidade.</p>

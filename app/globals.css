@@ -379,6 +379,37 @@ body {
   pointer-events: none;
   z-index: 3;
 }
+.pcard-mito {
+  --frame-a: #ffd23f;
+  --frame-b: #d7263d;
+  --in-a: #3a0d16;
+  --in-b: #12060a;
+  --accent: #ffd23f;
+  --ribbon: linear-gradient(90deg, #8a0f20, #d7263d, #ff9d2e);
+  background: linear-gradient(150deg, #fff3a8 0%, #ffd23f 18%, #c99a1e 32%, #1b0a12 50%, #d7263d 72%, #ffd23f 100%);
+}
+.pcard-mito .pcard-inner {
+  background: radial-gradient(circle at 50% 34%, rgba(255,157,46,.55) 0 12%, transparent 40%), linear-gradient(170deg, #4a0f1c 0%, #1b0a12 60%, #0d0408 100%);
+  color: #fff;
+}
+.pcard-mito .pcard-pattern {
+  background-image:
+    radial-gradient(rgba(255,157,46,.9) .06em, transparent .08em),
+    radial-gradient(rgba(255,210,63,.8) .05em, transparent .07em),
+    repeating-conic-gradient(from 0deg at 50% 34%, rgba(215,38,61,.22) 0 6deg, transparent 6deg 15deg);
+  background-size: 1.3em 1.3em, 1.9em 1.9em, auto;
+  background-position: 0 0, .6em .8em, 0 0;
+  animation: mito-embers 6s linear infinite;
+}
+.pcard-mito dl > div { background: rgba(255,255,255,.12); }
+.pcard-mito::after {
+  content: ""; position: absolute; inset: 0; border-radius: 0.8em; pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,210,63,.55) 47%, rgba(255,255,255,.4) 50%, transparent 62%);
+  background-size: 250% 100%;
+  animation: pcard-sheen 3.4s ease-in-out infinite;
+}
+@keyframes mito-embers { from { background-position: 0 0, .6em .8em, 0 0; } to { background-position: 0 -2.6em, .6em -3em, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .pcard-mito .pcard-pattern, .pcard-mito::after { animation: none; } }
 @property --fen-angle {
   syntax: "<angle>";
   initial-value: 0deg;
@@ -582,3 +613,9 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* cores do texto da carta Mito: fora da camada de componentes, para ganhar das cores utilitárias */
+.pcard.pcard-mito .text-\[var\(--ink\)\] { color: #ffd23f; }
+.pcard.pcard-mito .t-num, .pcard.pcard-mito dd { color: #fff; }
+.pcard.pcard-mito dt { color: #ffd23f; }
+.pcard.pcard-mito .pcard-inner > div span[class*="text-[var(--accent)]"] { color: #ffd23f; }

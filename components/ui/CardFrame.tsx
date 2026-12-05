@@ -140,6 +140,17 @@ export function CardFrame({
 
 /** Gema das cartas exclusivas (desenhada aqui: Ídolo = esmeralda com louros; Fenômeno = estrela cósmica). */
 export function ExclusiveGem({ tier, className = "h-full w-full" }: { tier: CardTier; className?: string }) {
+  if (tier === "mito") {
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden>
+        <circle cx="20" cy="20" r="17" fill="#1b0a12" stroke="var(--ink)" strokeWidth="2.5" />
+        <path d="M20 5 Q27 12 25 18 Q30 15 30 10 Q36 20 29 29 Q25 34 20 34 Q14 34 11 29 Q5 20 11 11 Q12 16 16 18 Q13 11 20 5Z" fill="#d7263d" stroke="var(--ink)" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M20 14 Q24 18 23 22 Q26 21 26 18 Q29 24 25 28 Q23 30 20 30 Q16 30 14.5 27.5 Q12 23 15 19 Q16 22 18 22 Q16 18 20 14Z" fill="#ff9d2e" />
+        <path d="M13.5 25 L13 19 L16.5 21.5 L20 16.5 L23.5 21.5 L27 19 L26.5 25Z" fill="#ffd23f" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="20" cy="22" r="1.4" fill="#d7263d" />
+      </svg>
+    );
+  }
   if (tier === "fenomeno") {
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden>

@@ -135,6 +135,8 @@ function TierTag({ tier }: { tier?: CardTier }) {
           ? "bg-gradient-to-r from-[#22c55e] to-[#ffd23f] text-[var(--ink)]"
           : tier === "fenomeno"
             ? "bg-gradient-to-r from-[#ff4f8b] via-[#8b5cf6] to-[#3ec5ff] text-white"
+            : tier === "mito"
+              ? "bg-gradient-to-r from-[#8a0f20] via-[#d7263d] to-[#ffd23f] text-white"
             : "bg-[var(--sun)] text-[var(--ink)]";
   return <span className={`ml-1.5 rounded px-1 text-[0.58rem] font-extrabold uppercase ${style}`}>{CARD_TIERS[tier].label}</span>;
 }

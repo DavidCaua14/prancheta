@@ -651,6 +651,23 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 - **Ligar os pagamentos:** Supabase → Edge Functions → Secrets → `MP_ACCESS_TOKEN` = Access Token de produção do
   Mercado Pago. Para testar antes, use o token de teste e os cartões de teste do Mercado Pago.
 
+## Pacotes de cartas Mito (`0050_card_packs.sql`, `MITOS` em `lib/cards/exclusive.ts`, `CARD_PACKS` em `lib/cosmetics.ts`)
+
+- Decisão do dono do jogo: vender cartas fortes (aceitando o pay to win). Tipo novo **Mito**: mesma força de um
+  Fenômeno (95–97, nível máximo, não evolui), visual próprio (preto, vermelho e ouro com brasas, gema de coroa em
+  chamas). Personagens originais, nomes conferidos para não coincidir com apelidos de jogadores reais.
+- **Coleção do mês** (fixa por enquanto: "Coleção de Lançamento"), 5 pacotes com conteúdo FIXO mostrado antes da
+  compra — nada de sorteio (pacote pago aleatório é loot box, proibida para menores pelo ECA Digital). Por isso os
+  pacotes pagos não trazem Pacotes de Recompensa (que são sorteados):
+  Estreia R$ 2,90 (Rochedo Brandão + 1.000 moedas + 100 Fichas) · Titular 6,90 (Turbina Dantas + 3.000 + 300) ·
+  Craque 12,90 (Motor Quaresma + 6.000 + 700 + estilo Prata) · Estrela 24,90 (Gigante Paiva + Cérebro Antunes +
+  12.000 + 1.500 + estilo Ouro) · Mito 44,90 (Tufão Lacerda + Gigante Paiva + Cérebro Antunes + 25.000 + 3.500 +
+  estilo Galáctico). Comprar de novo dá as mesmas cartas outra vez (o elenco não tem limite).
+- As cartas entram como as exclusivas: linha em `auction_lots` com rodada negativa, `idx` = id da carta (12+ = Mito).
+  `credit_pack` (mesma função dos pacotes de Fichas) agora também soma moedas e insere as cartas.
+- Vitrine: aba **Cartas** (a primeira da Loja), destaque "Cartas Mito à venda" no Início e no Elenco.
+- Trocar a coleção do mês: novos ids em `MITOS`, nova lista em `CARD_PACKS` e as mesmas linhas em `pack_info` (SQL).
+
 ## Editar o clube (`0046_club_edit.sql`)
 
 - Em **Meu clube → Editar clube** (`ClubEditor`, com as peças de `IdentityParts` compartilhadas com a criação):

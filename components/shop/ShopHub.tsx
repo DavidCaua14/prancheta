@@ -7,13 +7,14 @@ import { GameCard } from "@/components/cards/GameCard";
 import { FichaIcon, FramedCrest, Selo, StyledName } from "@/components/cosmetics/Cosmetics";
 import { ArtImg } from "@/components/ui/ArtImg";
 import { Icon } from "@/components/ui/Icon";
+import { exclusiveCard } from "@/lib/cards/exclusive";
 import { clubCards } from "@/lib/cards/squad";
 import { getMyClub, getSession, type Club } from "@/lib/club/api";
 import { decodeCrest, decodeKit } from "@/lib/club/identity";
-import { COSMETICS, SHOP_PACKS, cosmetic, fmtBRL, owns, parseCardStyles, parseLook, type Cosmetic, type ShopPack } from "@/lib/cosmetics";
+import { CARD_COLLECTION, CARD_PACKS, COSMETICS, SHOP_PACKS, cosmetic, fmtBRL, owns, parseCardStyles, parseLook, type Cosmetic, type ShopPack } from "@/lib/cosmetics";
 import { buyCosmetic, equipLook, setCardStyle, startCheckout } from "@/lib/shop";
 
-type Tab = "pacotes" | "itens" | "visual";
+type Tab = "cartas" | "pacotes" | "itens" | "visual";
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 
 /**
@@ -24,7 +25,7 @@ const fmt = (n: number) => n.toLocaleString("pt-BR");
 export function ShopHub() {
   const router = useRouter();
   const [club, setClub] = useState<Club | null>(null);
-  const [tab, setTab] = useState<Tab>("pacotes");
+  const [tab, setTab] = useState<Tab>("cartas");
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [paid, setPaid] = useState<string | null>(null);
@@ -132,17 +133,18 @@ export function ShopHub() {
           <ArtImg name="icon-loja" eager className="h-10 w-10 object-contain" fallback={<FichaIcon className="h-9 w-9" />} />
           <div className="min-w-0 flex-1">
             <p className="t-heading truncate text-white">Loja</p>
-            <p className="truncate text-xs font-bold text-white/60">Visual do clube e das cartas · não muda a força do time</p>
+            <p className="truncate text-xs font-bold text-white/60">Cartas Mito, Fichas e visual do clube</p>
           </div>
           <span className="flex shrink-0 items-center gap-1.5 rounded-xl border-[3px] border-[var(--ink)] bg-[#a78bfa] px-2.5 py-1 text-[var(--ink)]" aria-label={`${fichas} Fichas`}>
             <FichaIcon className="h-5 w-5" />
             <span className="t-num">{fmt(fichas)}</span>
           </span>
         </div>
-        <div className="mx-auto grid max-w-5xl grid-cols-3 gap-1 px-3 pb-2 sm:px-6" role="tablist">
+        <div className="mx-auto grid max-w-5xl grid-cols-4 gap-1 px-3 pb-2 sm:px-6" role="tablist">
           {(
             [
-              ["pacotes", "Pacotes"],
+              ["cartas", "Cartas"],
+              ["pacotes", "Estilos"],
               ["itens", "Itens"],
               ["visual", "Meu visual"],
             ] as const
@@ -153,7 +155,7 @@ export function ShopHub() {
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`h-9 rounded-xl text-sm font-extrabold ${tab === id ? "bg-[var(--sun)] text-[var(--ink)]" : "bg-white/10 text-white/80"}`}
+              className={`h-9 rounded-xl text-[0.8rem] font-extrabold sm:text-sm ${tab === id ? "bg-[var(--sun)] text-[var(--ink)]" : "bg-white/10 text-white/80"}`}
             >
               {label}
             </button>
@@ -165,17 +167,78 @@ export function ShopHub() {
         {paid && (
           <p role="status" className={`rounded-xl border-[3px] border-[var(--ink)] px-3 py-2 text-sm font-bold text-[var(--ink)] ${paid === "ok" ? "bg-[var(--grass)]" : paid === "pendente" ? "bg-[var(--sun)]" : "bg-[#ffe0e0]"}`}>
             {paid === "ok"
-              ? "Pagamento recebido! As Fichas e os itens aparecem aqui em instantes."
+              ? "Pagamento recebido! As cartas, as Fichas e os itens aparecem em instantes."
               : paid === "pendente"
                 ? "Pagamento em análise. Assim que for aprovado, as Fichas entram sozinhas."
                 : "O pagamento não foi concluído. Nada foi cobrado."}
           </p>
         )}
 
+        {tab === "cartas" && (
+          <>
+            <section className="relative overflow-hidden rounded-[22px] border-[3px] border-[var(--ink)] bg-[linear-gradient(140deg,#4a0f1c,#1b0a12)] p-4 text-white shadow-[0_5px_0_var(--ink)]">
+              <div aria-hidden className="win-rays pointer-events-none absolute -right-24 top-1/2 h-[26rem] w-[26rem] -translate-y-1/2 opacity-30" />
+              <p className="relative text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--sun)]">{CARD_COLLECTION.name}</p>
+              <p className="t-display relative mt-1 text-3xl [text-shadow:0_3px_0_var(--ink)]">
+                Cartas <span className="text-[#ff9d2e]">Mito</span>
+              </p>
+              <p className="relative mt-1 text-sm text-white/80">{CARD_COLLECTION.note}. Cada pacote mostra as cartas que vêm nele.</p>
+            </section>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {CARD_PACKS.map((p) => {
+                const mitos = (p.cards ?? []).map((id) => exclusiveCard(id));
+                const extras = p.items.map((i) => cosmetic(i)!);
+                return (
+                  <article key={p.id} className="relative flex flex-col items-center rounded-[22px] border-[3px] border-[var(--ink)] bg-[linear-gradient(170deg,#3a0d16,#1b1038)] p-4 text-center text-white shadow-[0_5px_0_var(--ink)]">
+                    {p.tag && <span className="absolute -top-3 rounded-full border-2 border-[var(--ink)] bg-[var(--hot)] px-2.5 py-0.5 text-[0.62rem] font-extrabold uppercase tracking-wider">{p.tag}</span>}
+                    <p className="t-heading text-lg">{p.name}</p>
+                    <div className="my-3 flex items-center justify-center">
+                      {mitos.map((c, k) => (
+                        <div key={c.key} className={mitos.length > 1 ? (k === 0 ? "z-10" : "-ml-14 scale-90 opacity-95") : ""} style={mitos.length > 1 ? { transform: `rotate(${(k - (mitos.length - 1) / 2) * 7}deg)` } : undefined}>
+                          <GameCard card={c} kit={kit} tag={club.tag} size={mitos.length > 2 ? "xs" : "sm"} />
+                        </div>
+                      ))}
+                    </div>
+                    <ul className="w-full space-y-1.5 text-left text-sm">
+                      <li className="flex items-center gap-2 rounded-lg bg-[#d7263d]/30 px-2 py-1.5 font-extrabold">
+                        <Icon name="cards" className="h-5 w-5 text-[#ff9d2e]" />
+                        {mitos.length === 1 ? `Carta Mito: ${mitos[0].name} (${mitos[0].overall})` : `${mitos.length} cartas Mito: ${mitos.map((m) => m.name.split(" ")[0]).join(", ")}`}
+                      </li>
+                      {!!p.coins && (
+                        <li className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1.5 font-bold">
+                          <ArtImg name="icon-moeda" eager className="h-5 w-5 object-contain" fallback={<Icon name="star" className="h-5 w-5 text-[var(--sun)]" />} /> {fmt(p.coins)} moedas para o leilão
+                        </li>
+                      )}
+                      <li className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1.5 font-bold">
+                        <FichaIcon className="h-5 w-5" /> {fmt(p.fichas)} Fichas
+                      </li>
+                      {extras.map((x) => (
+                        <li key={x.id} className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1.5 font-bold">
+                          <Icon name="star" className="h-5 w-5 text-[var(--sun)]" /> Estilo de carta {x.name}
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="button" disabled={busy !== null} onClick={() => void buyPack(p)} className="btn btn-green mt-3 w-full">
+                      {busy === p.id ? "Abrindo..." : fmtBRL(p.price)}
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+            <p className="text-center text-xs font-bold text-white/60">
+              Pagamento seguro pelo Mercado Pago (Pix ou cartão). As cartas entram no seu elenco assim que o pagamento é confirmado. Veja os{" "}
+              <a href="/termos" className="underline">
+                Termos de uso
+              </a>
+              .
+            </p>
+          </>
+        )}
+
         {tab === "pacotes" && (
           <>
             <p className="text-sm text-white/75">
-              Cada pacote traz <b className="text-white">Fichas</b> para gastar em itens e um <b className="text-white">estilo de carta exclusivo</b> para aplicar em qualquer carta do seu elenco. O conteúdo é sempre este: nada de sorteio.
+              Cada pacote traz <b className="text-white">Fichas</b> para gastar em itens e um <b className="text-white">estilo de carta exclusivo</b> para aplicar em qualquer carta do seu elenco.
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {SHOP_PACKS.map((p) => {
@@ -213,7 +276,7 @@ export function ShopHub() {
               })}
             </div>
             <p className="text-center text-xs font-bold text-white/60">
-              Pagamento seguro pelo Mercado Pago (Pix ou cartão). Itens visuais não mudam a força das cartas nem do time. Veja os{" "}
+              Pagamento seguro pelo Mercado Pago (Pix ou cartão). Estilos e itens visuais não mudam a força das cartas. Veja os{" "}
               <a href="/termos" className="underline">
                 Termos de uso
               </a>
