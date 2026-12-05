@@ -53,6 +53,8 @@ Deno.serve(async (req) => {
     }),
   });
   if (!res.ok) return reply(502, { error: "mercadopago", detail: (await res.text()).slice(0, 300) });
-  const pref = (await res.json()) as { init_point: string };
-  return reply(200, { url: pref.init_point });
+  const pref = (await res.json()) as { init_point: string; sandbox_init_point?: string };
+  // credenciais de teste (TEST-...) usam o ambiente de testes do Mercado Pago
+  const test = MP.startsWith("TEST-");
+  return reply(200, { url: test && pref.sandbox_init_point ? pref.sandbox_init_point : pref.init_point, test });
 });
