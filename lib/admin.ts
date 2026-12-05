@@ -143,3 +143,17 @@ export async function forceClose(kind: "liga" | "copa", id: number) {
 export type ClientError = { id: number; at: string; path: string | null; message: string; stack: string | null; ua: string | null; user_id: string | null; email: string | null; name: string | null };
 export const loadErrors = () => call<ClientError[]>("admin_errors", { p_limit: 300 });
 export const clearErrors = () => call<void>("admin_clear_errors");
+
+export type Business = {
+  sales: {
+    total: number; d1: number; d7: number; d30: number; count: number; buyers: number; refunds: number; refunded: number;
+    by_pack: { pack: string; n: number; amount: number }[];
+    days: { day: string; amount: number; n: number }[];
+    last: { id: string; pack: string; amount: number; status: string; at: string; club_id: string | null; name: string | null; tag: string | null; email: string | null }[];
+  };
+  store: { clubs: number; fichas: number; with_items: number; equipped: number; styled_cards: number; mitos: number };
+  funnel: { accounts: number; clubs: number; squad: number; steps: number[]; all_steps: number; final: number };
+  referrals: { invited: number; paid: number; top: { club_id: string; name: string; tag: string; invited: number; paid: number }[] };
+  packs: { unopened: number; idolos: number; fenomenos: number };
+};
+export const loadBusiness = () => call<Business>("admin_business");

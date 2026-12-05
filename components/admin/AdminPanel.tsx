@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CrestSvg } from "@/components/club/CrestSvg";
+import { ALL_PACKS } from "@/lib/cosmetics";
 import { Icon } from "@/components/ui/Icon";
 import {
   checkAdmin,
   clearErrors,
+  loadBusiness,
+  type Business,
   loadErrors,
   type ClientError,
   forceClose,
@@ -167,9 +170,10 @@ function DayBars({ data, pick, label }: { data: DayPoint[]; pick: (d: DayPoint) 
 
 /* ---------------------------------------------------------------- tela */
 
-type Tab = "geral" | "online" | "usuarios" | "competicoes" | "erros" | "registro";
+type Tab = "geral" | "negocio" | "online" | "usuarios" | "competicoes" | "erros" | "registro";
 const TABS: [Tab, string][] = [
   ["geral", "Visão geral"],
+  ["negocio", "Negócio"],
   ["online", "Online"],
   ["usuarios", "Usuários"],
   ["competicoes", "Competições"],
@@ -253,6 +257,7 @@ export function AdminPanel() {
 
       <div className="mx-auto w-full max-w-6xl flex-1 px-3 pb-16 pt-4 sm:px-6">
         {tab === "geral" && <OverviewTab onOnline={setOnlineCount} go={setTab} />}
+        {tab === "negocio" && <BusinessTab onOpen={setOpen} />}
         {tab === "online" && <OnlineTab onOpen={setOpen} onCount={setOnlineCount} />}
         {tab === "usuarios" && <UsersTab onOpen={setOpen} />}
         {tab === "competicoes" && <CompetitionsTab />}
@@ -1082,6 +1087,158 @@ function CompetitionsTab() {
                 </li>
               );
             })}
+          </ul>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- negócio */
+
+const brl = (v: number) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const packName = (id: string) => ALL_PACKS.find((p) => p.id === id)?.name ?? id;
+const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
+const STEP_LABELS = ["Escalação", "Treino", "1º jogo", "Lance", "Abriu pacote", "Amigo"];
+
+function BusinessTab({ onOpen }: { onOpen: (id: string) => void }) {
+  const { data: b, error, at, reload } = usePoll<Business>(loadBusiness, 60_000);
+  if (!b) return <Loading error={error} />;
+  const s = b.sales;
+  const maxDay = Math.max(1, ...s.days.map((d) => d.amount));
+  const f = b.funnel;
+  const funnel: [string, number][] = [
+    ["Contas", f.accounts],
+    ["Clube criado", f.clubs],
+    ["Elenco montado", f.squad],
+    ["Jogou na liga", f.steps[2] ?? 0],
+    ["Todos os passos", f.all_steps],
+  ];
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Panel title="Vendas (Mercado Pago)" right={<Refresh at={at} onClick={() => void reload()} />} className="lg:col-span-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Stat label="Hoje" value={brl(s.d1)} tone="bg-[var(--grass)] text-[var(--ink)]" />
+          <Stat label="7 dias" value={brl(s.d7)} />
+          <Stat label="30 dias" value={brl(s.d30)} />
+          <Stat label="Total" value={brl(s.total)} sub={`${fmt(s.count)} vendas · ${fmt(s.buyers)} compradores`} />
+        </div>
+        <p className="mt-3 text-xs font-bold text-white/60">Últimos 14 dias</p>
+        <div className="mt-1 flex h-24 items-end gap-1">
+          {s.days.map((d) => (
+            <div key={d.day} className="flex flex-1 flex-col items-center gap-1" title={`${d.day}: ${brl(d.amount)} (${d.n} vendas)`}>
+              <div className="w-full rounded-t bg-[var(--grass)]" style={{ height: `${Math.max(2, (d.amount / maxDay) * 80)}px`, opacity: d.amount ? 1 : 0.25 }} />
+              <span className="text-[0.55rem] text-white/50">{d.day.slice(8, 10)}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold text-white/60">Por pacote</p>
+            {s.by_pack.length === 0 ? (
+              <p className="mt-1 text-sm text-white/70">Nenhuma venda ainda.</p>
+            ) : (
+              <ul className="mt-1 space-y-1 text-sm">
+                {s.by_pack.map((p) => (
+                  <li key={p.pack} className="flex justify-between gap-2 rounded-lg bg-white/10 px-2 py-1">
+                    <span className="truncate">{packName(p.pack)}</span>
+                    <span className="t-num shrink-0">
+                      {fmt(p.n)}× · {brl(p.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-2 text-xs text-white/60">
+              Reembolsos/estornos: {fmt(s.refunds)} ({brl(s.refunded)}) · conversão {pct(s.buyers, b.store.clubs)} dos clubes compraram
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold text-white/60">Últimas vendas</p>
+            {s.last.length === 0 ? (
+              <p className="mt-1 text-sm text-white/70">Quando alguém comprar, aparece aqui.</p>
+            ) : (
+              <ul className="mt-1 max-h-64 space-y-1 overflow-y-auto text-xs">
+                {s.last.map((p) => (
+                  <li key={p.id} className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1">
+                    <span className="t-num shrink-0 text-white/60">{dt(p.at)}</span>
+                    {p.club_id ? (
+                      <button type="button" onClick={() => onOpen(p.club_id!)} className="min-w-0 truncate font-extrabold text-[var(--sun)] hover:underline">
+                        {p.name ?? p.email ?? "clube"}
+                      </button>
+                    ) : (
+                      <span>—</span>
+                    )}
+                    <span className="min-w-0 flex-1 truncate text-white/70">{packName(p.pack)}</span>
+                    <span className={`t-num shrink-0 ${p.status === "approved" ? "" : "text-[var(--red)]"}`}>{brl(p.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title="Loja e cartas">
+        <div className="grid grid-cols-2 gap-2">
+          <Stat label="Cartas Mito no jogo" value={fmt(b.store.mitos)} sub="vendidas nos pacotes" />
+          <Stat label="Fichas guardadas" value={fmt(b.store.fichas)} sub="ainda não gastas" />
+          <Stat label="Clubes com itens" value={fmt(b.store.with_items)} sub={`${fmt(b.store.equipped)} com visual equipado`} />
+          <Stat label="Cartas com estilo" value={fmt(b.store.styled_cards)} />
+        </div>
+      </Panel>
+
+      <Panel title="Pacotes de Recompensa">
+        <div className="grid grid-cols-3 gap-2">
+          <Stat label="Guardados" value={fmt(b.packs.unopened)} sub="não abertos" />
+          <Stat label="Ídolos" value={fmt(b.packs.idolos)} sub="já saíram" />
+          <Stat label="Fenômenos" value={fmt(b.packs.fenomenos)} sub="já saíram" />
+        </div>
+      </Panel>
+
+      <Panel title="Funil de novos técnicos">
+        <ul className="space-y-1.5">
+          {funnel.map(([k, v], i) => (
+            <li key={k} className="grid grid-cols-[8rem_minmax(0,1fr)_4.5rem] items-center gap-2 text-sm">
+              <span className="truncate font-bold">{k}</span>
+              <span className="h-3 overflow-hidden rounded-full bg-white/10">
+                <span className="block h-full rounded-full bg-[var(--sky)]" style={{ width: `${(v / Math.max(1, funnel[0][1])) * 100}%` }} />
+              </span>
+              <span className="t-num text-right text-xs">
+                {fmt(v)} <span className="text-white/50">{i ? pct(v, funnel[0][1]) : ""}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs font-bold text-white/60">Primeiros passos (clubes com elenco)</p>
+        <div className="mt-1 grid grid-cols-3 gap-1 text-xs sm:grid-cols-6">
+          {STEP_LABELS.map((l, i) => (
+            <div key={l} className="rounded-lg bg-white/10 px-2 py-1">
+              <p className="truncate font-bold text-white/65">{l}</p>
+              <p className="t-num">{pct(f.steps[i] ?? 0, f.squad)}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-white/60">Prêmio final resgatado: {fmt(f.final)}</p>
+      </Panel>
+
+      <Panel title="Convites">
+        <div className="grid grid-cols-2 gap-2">
+          <Stat label="Chegaram por convite" value={fmt(b.referrals.invited)} />
+          <Stat label="Jogaram 3 partidas" value={fmt(b.referrals.paid)} sub={`${pct(b.referrals.paid, b.referrals.invited)} dos convidados`} />
+        </div>
+        {b.referrals.top.length > 0 && (
+          <ul className="mt-3 space-y-1 text-sm">
+            {b.referrals.top.map((r) => (
+              <li key={r.club_id} className="flex items-center justify-between gap-2 rounded-lg bg-white/10 px-2 py-1">
+                <button type="button" onClick={() => onOpen(r.club_id)} className="truncate font-extrabold text-[var(--sun)] hover:underline">
+                  {r.name}
+                </button>
+                <span className="t-num shrink-0 text-xs">
+                  {r.invited} convidados · {r.paid} ativos
+                </span>
+              </li>
+            ))}
           </ul>
         )}
       </Panel>

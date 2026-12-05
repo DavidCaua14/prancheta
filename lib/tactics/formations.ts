@@ -297,25 +297,60 @@ export function strength(formation: Formation, xi: BaseCard[]): Strength {
  * Escalação automática: preenche primeiro as vagas mais difíceis (goleiro,
  * depois as de menos candidatos) com quem rende mais em cada uma.
  */
+/**
+ * Melhor time titular para a formação: escolhe as 11 cartas e as posições
+ * de uma vez, maximizando a soma da força de cada uma na sua vaga
+ * (atribuição ótima, algoritmo húngaro). Antes era vaga por vaga, e o
+ * craque podia ir parar improvisado na lateral só porque ela era preenchida
+ * primeiro. Empates: a ordem das cartas decide (sempre igual).
+ */
 export function autoXI(formation: Formation, cards: BaseCard[]): number[] {
-  const used = new Set<number>();
-  const result: number[] = Array(formation.slots.length).fill(-1);
-  const order = formation.slots
-    .map((s, i) => ({ i, role: s.role, natural: cards.filter((c) => c.position === s.role).length }))
-    .sort((a, b) => (a.role === "GOL" ? -1 : b.role === "GOL" ? 1 : a.natural - b.natural));
-  for (const { i, role } of order) {
-    let best = -1;
-    let bestVal = -1;
-    cards.forEach((c, idx) => {
-      if (used.has(idx)) return;
-      const v = effective(c, role);
-      if (v > bestVal) {
-        bestVal = v;
-        best = idx;
+  const n = formation.slots.length;
+  const m = Math.max(cards.length, n);
+  // custo: quanto falta para 200 (força 0–~100), mais uma pitada pela ordem para desempatar sempre igual
+  const cost = (i: number, j: number) => (j < cards.length ? 200 - effective(cards[j], formation.slots[i].role) + j * 1e-6 : 1e6);
+  // húngaro (linhas = vagas, colunas = cartas), índices a partir de 1
+  const u = new Array(n + 1).fill(0);
+  const v = new Array(m + 1).fill(0);
+  const p = new Array(m + 1).fill(0);
+  const way = new Array(m + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i;
+    let j0 = 0;
+    const minv = new Array(m + 1).fill(Infinity);
+    const used = new Array(m + 1).fill(false);
+    do {
+      used[j0] = true;
+      const i0 = p[j0];
+      let delta = Infinity;
+      let j1 = 0;
+      for (let j = 1; j <= m; j++) {
+        if (used[j]) continue;
+        const cur = cost(i0 - 1, j - 1) - u[i0] - v[j];
+        if (cur < minv[j]) {
+          minv[j] = cur;
+          way[j] = j0;
+        }
+        if (minv[j] < delta) {
+          delta = minv[j];
+          j1 = j;
+        }
       }
-    });
-    result[i] = best;
-    used.add(best);
+      for (let j = 0; j <= m; j++) {
+        if (used[j]) {
+          u[p[j]] += delta;
+          v[j] -= delta;
+        } else minv[j] -= delta;
+      }
+      j0 = j1;
+    } while (p[j0] !== 0);
+    do {
+      const j1 = way[j0];
+      p[j0] = p[j1];
+      j0 = j1;
+    } while (j0);
   }
+  const result: number[] = Array(n).fill(-1);
+  for (let j = 1; j <= m; j++) if (p[j] && j - 1 < cards.length) result[p[j] - 1] = j - 1;
   return result;
 }

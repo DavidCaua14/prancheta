@@ -669,6 +669,22 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 - Vitrine: aba **Cartas** (a primeira da Loja), destaque "Cartas Mito à venda" no Início e no Elenco.
 - Trocar a coleção do mês: novos ids em `MITOS`, nova lista em `CARD_PACKS` e as mesmas linhas em `pack_info` (SQL).
 
+## Escalação automática ótima e simulação de temporada (`npm run sim:season`)
+
+- `autoXI` (escalação automática do técnico e de todos os times da CPU) escolhia vaga por vaga, e um craque podia
+  parar improvisado na lateral só porque ela era preenchida antes do ataque. Agora escolhe o time inteiro de uma vez,
+  maximizando a soma da força de cada carta na sua vaga (algoritmo húngaro).
+- `scripts/sim-season.ts`: 10 elencos de forças diferentes em turno e returno, N temporadas; ou
+  `npm run sim:season -- 100 liga <divisão> <novato|evoluido|1mito|3mitos|especial>` para um técnico contra 9 CPUs.
+  Resultado (dez/2026): cartas melhores decidem — a ordem da tabela segue o overall; 3 Mitos ≈ elenco de Épicas
+  (campeão da Várzea 100%, da Série A 90%, das Lendas 79%); elenco inicial fica no meio da tabela da Várzea.
+
+## Painel admin: aba Negócio (`0051_admin_business.sql`)
+
+- `admin_business()`: vendas (hoje, 7 d, 30 d, total, por pacote, por dia, últimas 30, reembolsos, conversão),
+  Loja (cartas Mito, Fichas guardadas, itens e estilos), Pacotes de Recompensa (guardados, Ídolos e Fenômenos),
+  funil (contas → clube → elenco → 1º jogo → todos os Primeiros passos) e convites (com os maiores convidadores).
+
 ## Desempenho das cartas animadas
 
 - Brilho, borda arco-íris, holográfico e brasas animavam fundos (background-position e a variável do gradiente) e o

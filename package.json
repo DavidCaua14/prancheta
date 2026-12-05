@@ -11,6 +11,7 @@
     "lint": "eslint",
     "test": "tsx --tsconfig tsconfig.json --test tests/*.test.ts",
     "sim:balance": "tsx --tsconfig tsconfig.json scripts/sim-balance.ts",
+    "sim:season": "tsx --tsconfig tsconfig.json scripts/sim-season.ts",
     "fn:build": "node scripts/fn-build.mjs",
     "fn:deploy": "bash scripts/fn-deploy.sh",
     "lab:video": "node scripts/lab/video.mjs",

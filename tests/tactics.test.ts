@@ -51,7 +51,9 @@ test("modo normal idêntico ao motor antigo (impressão digital de 300 jogos)", 
     });
     acc += JSON.stringify([r.score, r.events.map((e) => [e.tick, e.type, e.player, e.other, e.text]), r.ratings, r.stats, r.length]);
   }
-  assert.equal(hash32(acc).toString(16), "cb7bdef");
+  // atualizado em dez/2026: a escalação automática passou a escolher o time inteiro de uma vez
+  // (autoXI ótimo), mudando a escalação dos times da CPU — o motor em si não mudou
+  assert.equal(hash32(acc).toString(16), "edf6ab5c");
 });
 
 test("código da escalação: ajustes novos só aparecem quando saem do normal", () => {

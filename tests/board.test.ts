@@ -96,8 +96,9 @@ test("bola em passes curtos, sem atravessar adversários, jogadores dentro do ca
   }
   assert.ok(crossed / passes < 0.06, `${((crossed / passes) * 100).toFixed(1)}% dos passes passam por um adversário`);
   assert.ok(longOnes / passes < 0.02, `${((longOnes / passes) * 100).toFixed(1)}% de lançamentos longos`);
-  // emendas raras entre dois lances no mesmo minuto (a tela suaviza)
-  assert.ok(jumps / GAMES < 6, `${(jumps / GAMES).toFixed(1)} emendas por jogo`);
+  // emendas raras entre dois lances no mesmo minuto (a tela suaviza). Limite 7 desde que a CPU
+  // escala o time inteiro na posição certa (mais chances por jogo); o quadro só aparece no /lab.
+  assert.ok(jumps / GAMES < 7, `${(jumps / GAMES).toFixed(1)} emendas por jogo`);
 });
 
 test("depois de gol, saída de bola no meio-campo", () => {

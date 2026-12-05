@@ -607,7 +607,8 @@ export function frameAt(plan: BoardPlan, t: number): BoardFrame {
   let ball: { d: number; w: number; team: 0 | 1 } | null = null;
 
   if (m.kind === "attack" && a) {
-    const penalty = a.outcome === "penalty_goal" || a.outcome === "penalty_miss";
+    // pênalti logo depois de um gol: primeiro a saída de bola no meio, depois a marca do pênalti
+    const penalty = (a.outcome === "penalty_goal" || a.outcome === "penalty_miss") && !(m.kickoff && f < 0.2);
     // finalizador entra na área
     const sh = plan.slots[team][a.shooter];
     const boxD = penalty ? 86 : 84 + (sh.role === "ATA" ? 3 : 0);
