@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { CrestSvg } from "@/components/club/CrestSvg";
+import { FramedCrest, StyledName } from "@/components/cosmetics/Cosmetics";
+import { parseLook } from "@/lib/cosmetics";
 import { ArtImg } from "@/components/ui/ArtImg";
 import { Icon } from "@/components/ui/Icon";
 import { getMyClub, getSession } from "@/lib/club/api";
@@ -126,8 +127,10 @@ export function RankingBoard() {
                   {row ? (
                     <>
                       {place === 1 && <Icon name="trophy" className="mb-1 h-6 w-6 text-[var(--sun)] drop-shadow-[0_2px_0_var(--ink)]" />}
-                      <CrestSvg crest={decodeCrest(row.crest)} tag={row.tag} className={`${place === 1 ? "h-16 w-14 sm:h-20 sm:w-[70px]" : "h-12 w-11 sm:h-16 sm:w-14"} drop-shadow-[0_3px_0_var(--ink)]`} />
-                      <p className={`mt-1 max-w-full truncate text-center text-xs font-extrabold sm:text-sm ${row.me ? "text-[var(--sun)]" : ""}`}>{row.name}</p>
+                      <FramedCrest crest={decodeCrest(row.crest)} tag={row.tag} moldura={parseLook(row.look).moldura} className={`${place === 1 ? "h-16 w-14 sm:h-20 sm:w-[70px]" : "h-12 w-11 sm:h-16 sm:w-14"} drop-shadow-[0_3px_0_var(--ink)]`} />
+                      <p className={`name-outline mt-1 flex max-w-full justify-center text-center text-xs font-extrabold sm:text-sm ${row.me && !parseLook(row.look).cor ? "text-[var(--sun)]" : ""}`}>
+                        <StyledName name={row.name} look={row.look} />
+                      </p>
                       <p className="t-num text-xs text-white/85">{fmt(row.score)} pts</p>
                     </>
                   ) : (
@@ -230,11 +233,11 @@ function Row({ r }: { r: RankRow }) {
   return (
     <li className={`flex items-center gap-2.5 border-b border-white/10 px-3 py-2.5 last:border-0 sm:px-4 ${r.me ? "bg-[var(--sun)] text-[var(--ink)]" : "bg-[var(--night-2)]"}`}>
       <span className={`t-num w-8 shrink-0 text-center text-lg ${r.me ? "" : "text-white/70"}`}>{r.pos}º</span>
-      <CrestSvg crest={decodeCrest(r.crest)} tag={r.tag} className="h-9 w-8 shrink-0" />
+      <FramedCrest crest={decodeCrest(r.crest)} tag={r.tag} moldura={parseLook(r.look).moldura} className="h-9 w-8 shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-extrabold">
-          {r.name}
-          {r.me && <span className="ml-1.5 rounded bg-[var(--ink)] px-1 text-[0.6rem] uppercase text-white">você</span>}
+        <span className="flex min-w-0 items-center font-extrabold">
+          <StyledName name={r.name} look={r.look} />
+          {r.me && <span className="ml-1.5 shrink-0 rounded bg-[var(--ink)] px-1 text-[0.6rem] uppercase text-white">você</span>}
         </span>
         <span className={`block truncate text-[0.7rem] font-bold ${r.me ? "opacity-75" : "text-white/60"}`}>
           {divisionInfo(r.division).short}

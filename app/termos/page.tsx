@@ -24,20 +24,43 @@ export default function TermosPage() {
 
         <LegalH>3. Moedas, cartas e pacotes</LegalH>
         <ul>
-          <li>Moedas, cartas, Pacotes de Recompensa, medalhas e demais itens são virtuais e existem só dentro do jogo.</li>
+          <li>Moedas, cartas, Pacotes de Recompensa, Fichas, medalhas e demais itens são virtuais e existem só dentro do jogo.</li>
           <li>Eles não têm valor em dinheiro, não podem ser vendidos, trocados por dinheiro nem transferidos para outra conta.</li>
-          <li>Pacotes de Recompensa são ganhos jogando e não são vendidos.</li>
+          <li>Moedas, cartas e Pacotes de Recompensa só se ganham jogando: não são vendidos.</li>
           <li>
             Podemos ajustar regras, preços e prêmios do jogo para manter o equilíbrio (por exemplo, valores do leilão ou chances
             dos pacotes).
           </li>
         </ul>
 
-        <LegalH>4. Regras de convivência</LegalH>
+        <LegalH>4. Loja e compras</LegalH>
+        <ul>
+          <li>
+            A Loja vende apenas <b>itens visuais</b> (Fichas, cores de nome, selos, molduras e estilos de carta). Eles mudam só a
+            aparência e não dão nenhuma vantagem nas partidas, no leilão ou no ranking.
+          </li>
+          <li>Cada pacote tem conteúdo fixo, mostrado antes da compra. Não há sorteio pago.</li>
+          <li>
+            O pagamento é feito pelo Mercado Pago (Pix ou cartão). Não recebemos nem guardamos dados do seu cartão. Os itens são
+            entregues na sua conta assim que o Mercado Pago confirma o pagamento.
+          </li>
+          <li>
+            Você pode pedir o reembolso em até 7 dias depois da compra pelo e-mail do suporte, desde que as Fichas do pacote ainda
+            não tenham sido usadas. No reembolso, as Fichas e os itens do pacote são retirados da conta.
+          </li>
+          <li>
+            Se a conta for excluída ou bloqueada por quebra destas regras, as Fichas e os itens são perdidos. Se o jogo for
+            encerrado, avisaremos com antecedência no próprio jogo.
+          </li>
+          <li>Se você tem menos de 18 anos, só compre com a autorização dos seus pais ou responsáveis.</li>
+        </ul>
+
+        <LegalH>5. Regras de convivência</LegalH>
         <p>Não é permitido:</p>
         <ul>
           <li>usar nomes, siglas ou escudos ofensivos, discriminatórios, de cunho sexual ou que imitem marcas e pessoas reais;</li>
           <li>criar várias contas para ganhar vantagens (por exemplo, prêmios de convite);</li>
+          <li>contestar um pagamento indevidamente depois de receber os itens;</li>
           <li>usar programas, robôs ou falhas do jogo para ganhar vantagem, ou tentar invadir ou sobrecarregar o serviço;</li>
           <li>assediar, ameaçar ou enganar outros técnicos.</li>
         </ul>
@@ -46,7 +69,7 @@ export default function TermosPage() {
           conta.
         </p>
 
-        <LegalH>5. O serviço</LegalH>
+        <LegalH>6. O serviço</LegalH>
         <ul>
           <li>
             O jogo é oferecido como está. Fazemos o possível para mantê-lo no ar, mas podem acontecer falhas, manutenções e
@@ -56,15 +79,15 @@ export default function TermosPage() {
           <li>Partidas são simuladas por computador; o resultado oficial é o calculado pelo jogo.</li>
         </ul>
 
-        <LegalH>6. Seus dados</LegalH>
+        <LegalH>7. Seus dados</LegalH>
         <p>
           Como tratamos seus dados está na <Link href="/privacidade">Política de privacidade</Link>.
         </p>
 
-        <LegalH>7. Mudanças nestes termos</LegalH>
+        <LegalH>8. Mudanças nestes termos</LegalH>
         <p>Podemos atualizar estes termos. Quando a mudança for importante, avisamos no jogo. Continuar jogando depois do aviso significa concordar com a nova versão.</p>
 
-        <LegalH>8. Contato</LegalH>
+        <LegalH>9. Contato</LegalH>
         <p>
           Dúvidas sobre estes termos: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Estes termos seguem as leis do Brasil.
         </p>

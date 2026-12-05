@@ -429,8 +429,8 @@ relógio das ligas/copas adiantado no banco para jogar uma temporada inteira. Ac
 ## Economia, loja e eventos (implementado)
 
 - **Filosofia**: prêmios de liga e copa compram **cartas Base boas**; Destaque, Épica e Especial pedem
-  **paciência** (juntar moedas nos eventos semanais) ou um **pacote da loja**. Quem joga muito evolui sempre;
-  quem compra pacote tem acesso rápido a muitas moedas — essa é a vantagem dele.
+  **paciência** (juntar moedas nos eventos semanais, missões e baú). **Moedas não se vendem**: o jogo é grátis e
+  justo; a Loja vende só itens visuais (ver "Loja de Fichas").
 - **Tudo em `lib/economy.ts`** (espelhado em SQL: `season_prize`, `cup_prize`, `auction_min`, default de `clubs.coins`).
 - **Leilão (preço mínimo)**: Base 100 (4 lotes por rodada, a melhor de 3 cartas sorteadas) · Destaque 1.500 ·
   Épica 5.000 · Especial 15.000. Os 8 lotes raros (índices 0–7) não mudaram; os Base são os índices 8–11.
@@ -440,9 +440,7 @@ relógio das ligas/copas adiantado no banco para jogar uma temporada inteira. Ac
 - **Eventos semanais**: ~1.500 moedas por semana (6 missões).
 - **Técnico ativo sem pagar nada**: ~2.300 moedas por semana (liga ~600 + copas ~200 + eventos ~1.500) →
   uma Destaque por semana, uma Épica em ~2 semanas, uma Especial em ~6–7 semanas. Começa com 500.
-- **Loja** (`/loja`, só vitrine — pagamento desligado em desenvolvimento): 6 pacotes de R$ 4,90 a R$ 99,90 com
-  bônus crescente; o de R$ 4,90 (3.000) já vale mais que uma semana jogando, o de R$ 19,90 (16.000) compra uma
-  Especial na hora. Oferta de estreia: 8.000 por R$ 4,90, uma vez. Moedas só compram no leilão.
+- **Loja** (`/loja`): só itens visuais, com Fichas (ver "Loja de Fichas"). Os antigos pacotes de moedas saíram.
 - **Eventos** (`/eventos`): segunda 0h → domingo 23h59 (Brasília), um tema por semana em rodízio
   (`event_templates`: Artilheiro, Muralha, Maratona, Rumo ao Título).
   - O fechamento da temporada e da copa grava os números de cada clube (jogos, vitórias, gols, jogos sem
@@ -634,6 +632,24 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 - Prêmio: no 3º jogo valendo pontos (liga/copa, `match_points`; amistoso não conta) do convidado, os dois ganham
   2 Pacotes de Recompensa (`referral_paid_at`, uma vez). Contra abuso: só clube criado há menos de 2 dias, ninguém
   convida a si mesmo e quem convida ganha no máximo 10 prêmios a cada 30 dias. Peso: 2 colunas no clube.
+
+## Loja de Fichas (`0049_cosmetics.sql`, `lib/cosmetics.ts`, `components/shop/ShopHub.tsx`)
+
+- **Só visual, nunca pay to win.** Fichas (moeda comprada) compram cor do nome, selo e moldura do escudo. Os 5
+  pacotes pagos (Várzea R$ 4,90 · Acesso 9,90 · Série A 19,90 · Lendas 34,90 · Fenomenal 49,90) trazem Fichas e um
+  **estilo de carta** (bronze, prata, ouro, holográfico, galáctico) para aplicar em quantas cartas quiser, mais itens
+  exclusivos nos maiores. Conteúdo fixo, mostrado antes — sem sorteio pago (loot box).
+- **Banco:** `clubs.fichas`, `clubs.cosmetics` (bits = id do item), `clubs.look` ("cor.selo.moldura"),
+  `clubs.card_styles` ("carta:estilo,...") e `payments` (uma linha por pagamento aprovado). O app não altera essas
+  colunas direto: `buy_cosmetic`, `equip_look`, `set_card_style`. O ranking (`ranking`, `friends_ranking`) devolve
+  o `look` de cada clube (nome colorido, selo e moldura no ranking e no pódio).
+- **Pagamento (Mercado Pago, Checkout Pro: Pix ou cartão):** a Edge Function `mp-checkout` confere o login e cria a
+  preferência (`external_reference` = clube|pacote, `notification_url` = `mp-webhook`). A `mp-webhook` NÃO confia no
+  aviso: busca o pagamento na API do Mercado Pago e só credita se aprovado, em BRL e com o valor do pacote
+  (`credit_pack`, só service role, idempotente pelo id do pagamento). Devolução/estorno: `mark_payment` anota (a
+  retirada dos itens é manual). Sem o segredo `MP_ACCESS_TOKEN`, as duas respondem 503 e a loja mostra "em breve".
+- **Ligar os pagamentos:** Supabase → Edge Functions → Secrets → `MP_ACCESS_TOKEN` = Access Token de produção do
+  Mercado Pago. Para testar antes, use o token de teste e os cartões de teste do Mercado Pago.
 
 ## Editar o clube (`0046_club_edit.sql`)
 

@@ -33,6 +33,7 @@ import { DERBY_COINS } from "@/lib/scoring";
 import { AchievementsTeaser } from "@/components/achievements/AchievementsTeaser";
 import { PacksTeaser } from "@/components/packs/PacksTeaser";
 import { FirstSteps } from "@/components/steps/FirstSteps";
+import { parseCardStyles } from "@/lib/cosmetics";
 import { DailyPanel } from "@/components/daily/DailyPanel";
 import { claimGifts, collectHomeIncome } from "@/lib/club/structure";
 import { GiftReveal } from "@/components/club/GiftReveal";
@@ -275,6 +276,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
 
   // Ranking, Pacotes e Conquistas: no computador, embaixo dos atalhos (esquerda);
   // no celular, depois do time titular e antes dos Primeiros passos. Montados uma vez só.
+  const cardStyles = parseCardStyles(club.card_styles);
   const progress = (
     <>
       <RankingTeaser />
@@ -546,7 +548,7 @@ export function ClubHome({ mascot }: { mascot: ReactNode }) {
                     const i = cards.indexOf(c);
                     return (
                       <div key={c.key} className="flex w-full flex-col items-center gap-1.5">
-                        <GameCard card={c} kit={kit} tag={club.tag} className="!text-[clamp(8px,2.45vw,12px)]" />
+                        <GameCard card={c} kit={kit} tag={club.tag} skin={cardStyles.get(i) ?? 0} className="!text-[clamp(8px,2.45vw,12px)]" />
                         <XpBar xp={isExclusiveTier(c.tier) ? 1e6 : (club.xp?.[i] ?? 0)} pending={isExclusiveTier(c.tier) ? 0 : (pending?.xp[i] ?? 0)} maxLevel={c.maxLevel ?? CARD_TIERS[c.tier ?? "base"].maxLevel} />
                       </div>
                     );

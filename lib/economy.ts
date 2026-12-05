@@ -6,13 +6,12 @@
  * Filosofia:
  *   • prêmios de liga e copa compram cartas Base boas (leilão a partir de 100);
  *   • Destaque (1.500) / Épica (5.000) / Especial (15.000) pedem paciência —
- *     juntar moedas nos eventos semanais — ou um pacote da loja;
- *   • quem compra pacote tem acesso rápido a MUITAS moedas (a vantagem dele).
+ *     juntar moedas nos eventos semanais, missões e baú;
+ *   • moedas NÃO se compram: a Loja vende só itens visuais (Fichas, 0049_cosmetics.sql).
  *
  * Técnico ativo sem pagar nada, por semana: liga ~600 (3 temporadas) +
  * copas ~350 + eventos ~1.500 = ~2.400 → uma Destaque por semana, uma Épica
- * em ~2 semanas, uma Especial em ~6. O pacote de R$ 19,90 (16.000) compra uma
- * Especial na hora.
+ * em ~2 semanas, uma Especial em ~6.
  */
 
 /**
@@ -35,30 +34,6 @@ export function seasonPrize(division: number, pos: number, size = 10) {
   const base = SEASON_PRIZE_BASE[Math.min(Math.max(division, 0), 5)];
   return Math.round((base * (size - pos + 3)) / (size + 2)) + (pos === 1 ? Math.round(base / 2) : 0);
 }
-
-/** Pacotes da loja (pagamento ainda não liberado: só vitrine). */
-export type CoinPack = {
-  id: string;
-  name: string;
-  coins: number;
-  /** moedas extras já incluídas em `coins` */
-  bonus: number;
-  /** preço em reais */
-  price: number;
-  art: string;
-  tag?: string;
-  /** só uma compra por clube */
-  once?: boolean;
-};
-
-export const COIN_PACKS: CoinPack[] = [
-  { id: "estreia", name: "Oferta de estreia", coins: 8000, bonus: 5000, price: 4.9, art: "pack-estreia", tag: "Só 1 vez", once: true },
-  { id: "punhado", name: "Punhado de moedas", coins: 3000, bonus: 0, price: 4.9, art: "pack-punhado" },
-  { id: "saco", name: "Saco de moedas", coins: 7000, bonus: 1000, price: 9.9, art: "pack-saco" },
-  { id: "bau", name: "Baú do roupeiro", coins: 16000, bonus: 4000, price: 19.9, art: "pack-bau", tag: "Mais vendido" },
-  { id: "cofre", name: "Cofre do clube", coins: 45000, bonus: 15000, price: 49.9, art: "pack-cofre" },
-  { id: "tesouro", name: "Tesouro do presidente", coins: 100000, bonus: 40000, price: 99.9, art: "pack-tesouro", tag: "Melhor valor" },
-];
 
 export function fmtPrice(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

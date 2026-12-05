@@ -17,6 +17,8 @@ export type RankRow = {
   cup_titles: number;
   seasons: number;
   me: boolean;
+  /** visual equipado na Loja de Fichas: "cor.selo.moldura" */
+  look?: string;
 };
 
 /** Pontos base (× divisão na liga, × copa nas copas). Espelho de 0029_ranking_wins.sql. */

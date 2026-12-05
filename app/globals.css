@@ -459,6 +459,55 @@ body {
 }
 .win-up { animation: win-up 0.4s 1s ease-out both; }
 
+/* ---------- Loja de Fichas: cor do nome, moldura do escudo e estilos de carta ---------- */
+.name-cor-1 { background: linear-gradient(180deg, #fff3a8, #ffd23f 45%, #e0a526); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(27,16,56,.6)); }
+.name-cor-2 { color: #5dff8f; text-shadow: 0 0 6px rgba(52,199,89,.85), 0 0 1px #0b4d22; }
+.name-cor-3 { color: #ff6fa5; text-shadow: 0 0 6px rgba(255,79,139,.6); }
+.name-cor-4 { background: linear-gradient(180deg, #ffffff, #b9ecff 50%, #6cc8f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.name-cor-5 { background: linear-gradient(90deg, #ff4f8b, #ffd23f, #34c759, #3ec5ff, #8b5cf6, #ff4f8b); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: cor-flow 3s linear infinite; }
+.name-cor-6 { background: linear-gradient(180deg, #ffe27a, #ff7a1a 55%, #d7263d); background-size: 100% 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: cor-brasa 1.6s ease-in-out infinite alternate; }
+/* em fundo claro (cartões de papel), as cores claras ganham contorno escuro */
+.bg-\[var\(--paper\)\] [class*="name-cor-"], .bg-\[var\(--sun\)\] [class*="name-cor-"], .name-outline [class*="name-cor-"] { filter: drop-shadow(0 0 1px #1b1038) drop-shadow(0 0 1px #1b1038) drop-shadow(0 0 1px #1b1038); text-shadow: none; }
+@keyframes cor-flow { to { background-position: -200% 0; } }
+@keyframes cor-brasa { from { background-position: 0 0; } to { background-position: 0 100%; } }
+
+.crest-frame { position: absolute; inset: 0; border-radius: 9999px; }
+.crest-frame-20 { background: radial-gradient(circle, transparent 54%, #2fb350 55%, #2fb350 62%, transparent 63%), repeating-conic-gradient(from 0deg, #34c759 0 9deg, #ffd23f 9deg 12deg, transparent 12deg 20deg); -webkit-mask: radial-gradient(circle, transparent 52%, #000 53%, #000 70%, transparent 71%); mask: radial-gradient(circle, transparent 52%, #000 53%, #000 70%, transparent 71%); }
+.crest-frame-21 { background: conic-gradient(from 0deg, #3ec5ff, #ffffff, #3ec5ff, #1c5fa8, #3ec5ff); box-shadow: 0 0 10px rgba(62,197,255,.8); -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%, #000 68%, transparent 70%); mask: radial-gradient(circle, transparent 58%, #000 60%, #000 68%, transparent 70%); animation: frame-spin 2.4s linear infinite; }
+.crest-frame-22 { background: conic-gradient(from 0deg, #ffd23f, #ff7a1a, #d7263d, #ff7a1a, #ffd23f, #ff7a1a, #d7263d, #ffd23f); -webkit-mask: radial-gradient(circle, transparent 56%, #000 58%, #000 70%, transparent 72%); mask: radial-gradient(circle, transparent 56%, #000 58%, #000 70%, transparent 72%); animation: frame-spin 3s linear infinite; filter: drop-shadow(0 0 4px rgba(255,122,26,.8)); }
+.crest-frame-23 { background: conic-gradient(from 0deg, #ff4f8b, #ffd23f, #34c759, #3ec5ff, #8b5cf6, #ff4f8b); -webkit-mask: radial-gradient(circle, transparent 57%, #000 59%, #000 70%, transparent 72%); mask: radial-gradient(circle, transparent 57%, #000 59%, #000 70%, transparent 72%); animation: frame-spin 4s linear infinite; filter: drop-shadow(0 0 5px rgba(139,92,246,.8)); }
+@keyframes frame-spin { to { transform: rotate(360deg); } }
+
+/* estilos de carta: trocam a moldura (a raridade continua na gema, nas estrelas e na faixa) */
+.pcard.skin-30 { background: linear-gradient(150deg, #ffd1a6, #c8743a 40%, #8f4a1c 75%, #e0a073); }
+.pcard.skin-31 { background: linear-gradient(150deg, #ffffff, #c9d1e3 30%, #7d879e 55%, #eef2fb 75%, #9aa3b8); }
+.pcard.skin-32 { background: linear-gradient(150deg, #fff7c2, #ffd23f 30%, #c99a1e 60%, #fff0a0 80%, #e0a526); }
+.pcard.skin-32::after, .pcard.skin-33::after, .pcard.skin-34::after {
+  content: ""; position: absolute; inset: 0; border-radius: 0.8em; pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.65) 48%, transparent 60%); background-size: 250% 100%;
+  animation: pcard-sheen 3.2s ease-in-out infinite;
+}
+.pcard.skin-33 { background: linear-gradient(120deg, #ff9ad5, #a7f3ff, #fff3a8, #b9a4ff, #9effc8, #ff9ad5); background-size: 300% 300%; animation: holo-shift 5s ease-in-out infinite; }
+.pcard.skin-33 .pcard-pattern { background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.28) 0 .3em, transparent .3em .9em), linear-gradient(120deg, rgba(255,79,139,.18), rgba(62,197,255,.18), rgba(255,210,63,.18)); }
+.pcard.skin-34 { --fen-angle: 0deg; background: conic-gradient(from var(--fen-angle), #ff4f8b, #ffd23f, #34c759, #3ec5ff, #8b5cf6, #ff4f8b); animation: pcard-spin 4s linear infinite; }
+.pcard.skin-34 .pcard-inner { background: radial-gradient(circle at 50% 30%, #4a3bb0 0%, #1b1038 70%); color: #fff; }
+.pcard.skin-34 .pcard-pattern { background-image: radial-gradient(#fff 0.07em, transparent 0.09em), radial-gradient(rgba(255,210,63,.9) 0.06em, transparent 0.08em); background-size: 1.4em 1.4em, 2.1em 2.1em; background-position: 0 0, .7em .9em; opacity: .7; }
+.pcard.skin-34 .pcard-inner .t-num, .pcard.skin-34 .pcard-inner dd { color: #fff; }
+.pcard.skin-34 dl > div { background: rgba(255,255,255,.14); }
+.pcard.skin-34 dt { color: #c4b5fd; }
+/* fundo e textura de cada estilo (a carta inteira muda, não só a borda) */
+.pcard.skin-30 .pcard-inner { background: linear-gradient(170deg, #ffe2c4 0%, #e0a073 55%, #b96d36 100%); }
+.pcard.skin-30 .pcard-pattern { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 .25em, transparent .25em .7em); }
+.pcard.skin-31 .pcard-inner { background: linear-gradient(170deg, #ffffff 0%, #dfe5f1 45%, #aab3c7 100%); }
+.pcard.skin-31 .pcard-pattern { background-image: repeating-linear-gradient(100deg, rgba(255,255,255,.55) 0 .15em, transparent .15em .5em); opacity: .7; }
+.pcard.skin-32 .pcard-inner { background: radial-gradient(circle at 50% 34%, #fffbe0 0 14%, transparent 40%), linear-gradient(170deg, #fff3b0 0%, #ffd23f 55%, #e0a526 100%); }
+.pcard.skin-32 .pcard-pattern { background-image: repeating-conic-gradient(from 0deg at 50% 34%, rgba(255,255,255,.38) 0 6deg, transparent 6deg 15deg); }
+.pcard.skin-33 .pcard-inner { background: linear-gradient(130deg, #ffe0f3, #d9f7ff 30%, #fffbd6 55%, #eadcff 80%, #dcffe9); background-size: 300% 300%; animation: holo-shift 5s ease-in-out infinite; }
+@keyframes holo-shift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  .name-cor-5, .name-cor-6, .crest-frame-21, .crest-frame-22, .crest-frame-23, .pcard.skin-33, .pcard.skin-34, .pcard.skin-32::after, .pcard.skin-33::after, .pcard.skin-34::after { animation: none; }
+}
+
 /* Pacote de Recompensa: tremida, rasgo, clarão e faíscas */
 @keyframes pack-shake {
   0%, 100% { transform: rotate(0) scale(1); }

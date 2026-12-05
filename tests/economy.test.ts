@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildCupData, cupStats, pathOf, type CupRow } from "@/lib/cup/core";
-import { COIN_PACKS, seasonPrize, START_COINS } from "@/lib/economy";
+import { seasonPrize, START_COINS } from "@/lib/economy";
+import { COSMETICS, SHOP_PACKS } from "@/lib/cosmetics";
 import { buildLeagueData, clubLeagueStats, finalTable, type LeagueClub, type LeagueRow } from "@/lib/league/core";
 import { MIN_BID } from "@/lib/auction/lots";
 
@@ -17,22 +18,24 @@ test("prêmios de temporada (mesmos valores do SQL season_prize)", () => {
     assert.ok(seasonPrize(d, 1) < MIN_BID.destaque, `div ${d}`);
   }
   assert.ok(START_COINS >= 3 * MIN_BID.base && START_COINS < MIN_BID.destaque);
-  // rara exige paciência (semanas de eventos ~1.500) ou pacote
+  // rara exige paciência (semanas de eventos ~1.500): moedas não se compram
   const weeklyFree = 3 * seasonPrize(0, 5) + 7 * 30 + 1500;
   assert.ok(weeklyFree < MIN_BID.destaque * 2, `grátis por semana ~${weeklyFree}`);
-  assert.ok(MIN_BID.especial / weeklyFree > 4, "Especial leva semanas sem pacote");
-  // pacotes: acesso rápido a muitas moedas
-  const bau = COIN_PACKS.find((p) => p.id === "bau")!;
-  assert.ok(bau.coins >= MIN_BID.especial);
-  assert.ok(COIN_PACKS.find((p) => p.id === "punhado")!.coins >= weeklyFree);
+  assert.ok(MIN_BID.especial / weeklyFree > 4, "Especial leva semanas");
 });
 
-test("pacotes: quanto maior, mais moedas por real", () => {
-  const regular = COIN_PACKS.filter((p) => !p.once).sort((a, b) => a.price - b.price);
-  for (let i = 1; i < regular.length; i++) assert.ok(regular[i].coins / regular[i].price > regular[i - 1].coins / regular[i - 1].price, regular[i].id);
-  const estreia = COIN_PACKS.find((p) => p.once)!;
-  assert.ok(estreia.coins / estreia.price > regular[0].coins / regular[0].price);
-  for (const p of COIN_PACKS) assert.ok(p.price < 100 && p.coins > 0 && p.bonus < p.coins);
+test("loja: só visual, conteúdo fixo, mais caro = mais Fichas por real", () => {
+  const ids = new Set(COSMETICS.map((c) => c.id));
+  assert.equal(ids.size, COSMETICS.length);
+  for (const c of COSMETICS) assert.ok(c.id >= 1 && c.id <= 39);
+  for (const p of SHOP_PACKS) {
+    assert.ok(p.items.every((i) => ids.has(i)), p.id);
+    assert.equal(p.items.filter((i) => i >= 30).length, 1, `${p.id}: um estilo de carta`);
+  }
+  const s = [...SHOP_PACKS].sort((a, b) => a.price - b.price);
+  for (let i = 1; i < s.length; i++) assert.ok(s[i].fichas / s[i].price >= s[i - 1].fichas / s[i - 1].price, s[i].id);
+  // itens exclusivos de pacote não estão à venda por Fichas
+  for (const p of SHOP_PACKS) for (const i of p.items) assert.equal(COSMETICS.find((c) => c.id === i)!.price, null);
 });
 
 test("estatísticas da temporada batem com a tabela", () => {

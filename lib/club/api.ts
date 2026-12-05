@@ -28,6 +28,11 @@ export type Club = {
   coins: number;
   /** Nível do estádio, da lanchonete e da loja oficial (0–5) — só o servidor muda. */
   facilities?: number[];
+  /** Loja de Fichas (0049_cosmetics.sql): saldo, itens (bits), visual equipado e estilo por carta — só o servidor muda. */
+  fichas?: number;
+  cosmetics?: string | number;
+  look?: string;
+  card_styles?: string;
   /** Pacotes de Recompensa guardados e contadores da garantia (0045_packs.sql) — só o servidor muda. */
   packs?: number;
   pity_i?: number;
@@ -79,7 +84,7 @@ export async function getMyClub(session: Session, { fresh = false } = {}): Promi
   }
   const sb = supabase();
   const [club, lots] = await Promise.all([
-    sb.from("clubs").select("id,name,tag,crest,kit,squad,lineup,league_id,league_slot,joined_round,division,xp,coins,facilities,packs,pity_i,pity_f").eq("id", uid).maybeSingle(),
+    sb.from("clubs").select("id,name,tag,crest,kit,squad,lineup,league_id,league_slot,joined_round,division,xp,coins,facilities,packs,pity_i,pity_f,fichas,cosmetics,look,card_styles").eq("id", uid).maybeSingle(),
     sb.from("auction_lots").select("round,idx,ends_at").eq("best_club", uid).lt("ends_at", new Date().toISOString()),
   ]);
   if (club.error) throw club.error;

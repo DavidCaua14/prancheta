@@ -23,8 +23,11 @@ export const GameCard = memo(function GameCard({
   tag,
   size = "md",
   className = "",
+  skin = 0,
 }: {
   card: BaseCard;
+  /** estilo de carta comprado na Loja (30–39) */
+  skin?: number;
   kit: Kit;
   tag: string;
   size?: keyof typeof CARD_SIZES;
@@ -34,6 +37,7 @@ export const GameCard = memo(function GameCard({
   return (
     <CardFrame
       size={size}
+      skin={skin}
       className={className}
       player={{
         name: card.name,

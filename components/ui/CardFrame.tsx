@@ -39,8 +39,11 @@ export function CardFrame({
   gem,
   size = "md",
   className = "",
+  skin = 0,
 }: {
   player: Omit<CardPlayer, "id" | "look">;
+  /** estilo de carta da Loja de Fichas (30–39); 0 = moldura normal da raridade */
+  skin?: number;
   portrait: ReactNode;
   gem: ReactNode;
   size?: keyof typeof CARD_SIZES;
@@ -55,7 +58,7 @@ export function CardFrame({
 
   return (
     <article
-      className={`pcard pcard-${player.tier} ${CARD_SIZES[size]} ${className}`}
+      className={`pcard pcard-${player.tier} ${skin ? `skin-${skin}` : ""} ${CARD_SIZES[size]} ${className}`}
       aria-label={`${player.name}, ${player.position}, carta ${tier.label}, overall ${player.overall}, nível ${player.level} de ${maxLevel}, potencial ${potential}`}
     >
       <div className="pcard-inner">

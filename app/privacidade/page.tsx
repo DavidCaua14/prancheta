@@ -22,6 +22,10 @@ export default function PrivacidadePage() {
             entender como o jogo é usado.
           </li>
           <li>
+            <b>De compras na Loja:</b> o número do pagamento no Mercado Pago, o pacote, o valor e a situação (aprovado,
+            devolvido). Os dados do cartão ou do Pix ficam só com o Mercado Pago.
+          </li>
+          <li>
             <b>De erros:</b> quando uma tela do jogo dá erro, registramos a tela, a mensagem do erro e o tipo de aparelho e
             navegador, para corrigirmos o problema.
           </li>
@@ -32,6 +36,7 @@ export default function PrivacidadePage() {
           <li>Fazer o jogo funcionar: seu clube, as partidas, o ranking, o leilão e a lista de amigos.</li>
           <li>Mostrar o nome, a sigla e o escudo do seu clube a outros técnicos (tabelas, partidas, ranking e leilão).</li>
           <li>Corrigir erros, evitar fraudes e manter o jogo equilibrado.</li>
+          <li>Entregar os itens comprados na Loja e atender pedidos de reembolso.</li>
           <li>Responder quando você entra em contato com o suporte.</li>
         </ul>
         <p>Seu e-mail não aparece para outros técnicos. Não vendemos seus dados e não usamos anúncios nem rastreadores de publicidade.</p>
@@ -39,7 +44,7 @@ export default function PrivacidadePage() {
         <LegalH>3. Quem guarda os dados</LegalH>
         <p>
           Os dados ficam em serviços que contratamos para o jogo funcionar: Supabase (banco de dados e login), Vercel (hospedagem
-          do site) e Google (login com a conta Google). Eles só tratam os dados para prestar esse serviço.
+          do site), Google (login com a conta Google) e Mercado Pago (pagamentos da Loja). Eles só tratam os dados para prestar esse serviço.
         </p>
 
         <LegalH>4. No seu aparelho</LegalH>
@@ -50,7 +55,8 @@ export default function PrivacidadePage() {
 
         <LegalH>5. Por quanto tempo</LegalH>
         <p>
-          Guardamos os dados enquanto sua conta existir. Os registros de erro são apagados com o tempo (guardamos só os mais
+          Guardamos os dados enquanto sua conta existir. Os registros de pagamento podem ser guardados por mais tempo, quando a
+          lei exigir (por exemplo, para fins fiscais). Os registros de erro são apagados com o tempo (guardamos só os mais
           recentes). Ao excluir a conta, apagamos o clube e os dados ligados a ele.
         </p>
 

@@ -6,6 +6,7 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
  * de atualização obrigatória que os jogadores veem.
  */
 export const RELEASE_NOTES: string[] = [
+  "Nova Loja: só visual! Cor do nome, selos, molduras de escudo e estilos de carta. O jogo continua 100% grátis e justo",
   "Novo: Primeiros passos no Início — 6 tarefas com moedas e um Pacote de Recompensa no fim",
   "Novo: convide amigos para o jogo! Quando ele jogar 3 partidas, vocês dois ganham 2 Pacotes de Recompensa (Amigos → Convidar)",
   "Novo: edite nome, sigla, escudo e uniforme do seu clube em Meu clube (custa moedas)",

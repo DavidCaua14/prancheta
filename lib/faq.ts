@@ -7,7 +7,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: "Começando",
     items: [
       { home: true, q: "É parecido com o Brasfoot?", a: "A ideia é a mesma: você é o técnico, monta o time e a partida é simulada lance a lance. A diferença é que aqui é tudo online, os adversários são outros técnicos de verdade e você pode acompanhar os jogos ao vivo e mexer no time durante a partida." },
-      { home: true, q: "Preciso pagar para jogar?", a: "Não. Você cria o clube, monta o elenco na peneira e joga ligas, copas e amistosos sem gastar nada. As moedas vêm dos prêmios de liga e copa, das missões, do baú diário e da renda do estádio." },
+      { home: true, q: "Preciso pagar para jogar?", a: "Não. Você cria o clube, monta o elenco na peneira e joga ligas, copas e amistosos sem gastar nada. As moedas vêm dos prêmios de liga e copa, das missões, do baú diário e da renda do estádio — elas não são vendidas. A Loja vende só itens visuais, que não dão vantagem." },
       { home: true, q: "Roda no meu celular?", a: "Roda. O Prancheta foi feito para ser leve: abre no navegador, sem instalar nada, e gasta pouca internet." },
       { q: "Como entro no jogo?", a: "Pela conta Google, em Entrar. Cada conta tem um único clube. Depois de criar o clube, você escolhe o elenco inicial na peneira e já entra na Liga da Várzea." },
       { q: "O que são os Primeiros passos?", a: "Uma lista de 6 tarefas no Início que apresenta o jogo: escalar, treinar, jogar a 1ª partida, dar um lance, abrir um pacote e adicionar um amigo. Cada tarefa dá moedas e, com todas feitas, você ganha um Pacote de Recompensa." },
@@ -29,7 +29,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
       { home: true, q: "Como as cartas evoluem?", a: "Cada jogo da liga dá experiência às cartas (mais para quem joga, faz gol e vence), que entra no fim da temporada. Cada carta tem o seu potencial — o nível e o overall máximos dela." },
       { home: true, q: "Como funciona o leilão?", a: "A cada 2 horas abrem novos lotes de cartas. Todo mundo pode dar lances com as moedas do clube; cada lance novo dá mais 10 minutos para alguém cobrir. Quem tiver o maior lance no fim leva a carta." },
       { q: "O que são os Pacotes de Recompensa?", a: "Pacotes que você ganha jogando: fim de temporada, copas, baú diário, eventos, conquistas e convites. Cada pacote dá moedas ou, com sorte, uma carta exclusiva Ídolo ou Fenômeno, que já vem no nível máximo. Pacotes não se compram." },
-      { q: "Moedas, cartas e pacotes valem dinheiro?", a: "Não. São itens do jogo, sem valor fora dele, e não podem ser trocados por dinheiro nem transferidos entre contas." },
+      { q: "O que tem na Loja?", a: "Só visual: Fichas para comprar cor do nome, selo e moldura do escudo, e pacotes com estilos de carta (bronze, prata, ouro, holográfico e galáctico) para aplicar em qualquer carta do seu elenco. Nada muda a força do time. O pagamento é pelo Mercado Pago (Pix ou cartão), e cada pacote mostra o conteúdo antes da compra." },
+      { q: "Moedas, cartas e pacotes valem dinheiro?", a: "Não. São itens do jogo, sem valor fora dele, e não podem ser trocados por dinheiro nem transferidos entre contas. Compras na Loja podem ser reembolsadas em até 7 dias, se as Fichas ainda não tiverem sido usadas — é só falar com o suporte." },
     ],
   },
   {

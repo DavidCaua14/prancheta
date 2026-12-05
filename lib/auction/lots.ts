@@ -35,7 +35,7 @@ export type LotTier = AuctionTier;
 
 /**
  * Lance mínimo por raridade (espelho de auction_min). Base = o que os prêmios
- * compram; Destaque/Épica/Especial = paciência nos eventos ou pacote da loja.
+ * compram; Destaque/Épica/Especial = paciência nos eventos, missões e baú (moedas não se vendem).
  */
 export const MIN_BID: Record<LotTier, number> = { base: 100, destaque: 1500, epica: 5000, especial: 15000 };
 
