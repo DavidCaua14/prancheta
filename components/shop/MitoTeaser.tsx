@@ -14,7 +14,7 @@ export function MitoTeaser({ kit, tag, compact = false }: { kit: Kit; tag: strin
       href="/loja"
       className="relative flex items-center gap-3 overflow-hidden rounded-2xl border-[3px] border-[var(--ink)] bg-[linear-gradient(120deg,#4a0f1c,#1b0a12_60%,#3a0d16)] p-3 pr-4 text-white shadow-[0_4px_0_var(--ink)] transition-transform active:translate-y-1 active:shadow-[0_1px_0_var(--ink)]"
     >
-      <div aria-hidden className="win-rays pointer-events-none absolute -left-20 top-1/2 h-64 w-64 -translate-y-1/2 opacity-30" />
+      <div aria-hidden className="win-rays pointer-events-none absolute -left-20 top-1/2 h-64 w-64 -translate-y-1/2 opacity-30 [animation:none]" />
       <div className={`relative shrink-0 -rotate-6 ${compact ? "-my-2" : "-my-3"}`}>
         <GameCard card={star} kit={kit} tag={tag} size="xs" className={compact ? "!text-[6px]" : "!text-[7.5px]"} />
       </div>

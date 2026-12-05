@@ -669,6 +669,15 @@ friendlies(id, codigo, casa_id, fora_id, inicio_em, match_id)
 - Vitrine: aba **Cartas** (a primeira da Loja), destaque "Cartas Mito à venda" no Início e no Elenco.
 - Trocar a coleção do mês: novos ids em `MITOS`, nova lista em `CARD_PACKS` e as mesmas linhas em `pack_info` (SQL).
 
+## Desempenho das cartas animadas
+
+- Brilho, borda arco-íris, holográfico e brasas animavam fundos (background-position e a variável do gradiente) e o
+  navegador redesenhava cada carta a cada quadro; com várias na tela (Loja, Elenco) o navegador ficava lento.
+- Agora só transform/opacidade: o brilho é uma faixa que desliza (`sheen-move`), a borda arco-íris é uma camada
+  que gira atrás da carta, holográfico e brasas ficam parados, as molduras de escudo giram sem filtro de sombra.
+  Pacotes e cartas da Loja usam `content-visibility: auto` (fora da tela não desenha) e as cores animadas de nome
+  ficam paradas na vitrine (mexem ao tocar). Loja parada, 5 s: 180–435 ms de processamento → 4–12 ms.
+
 ## Editar o clube (`0046_club_edit.sql`)
 
 - Em **Meu clube → Editar clube** (`ClubEditor`, com as peças de `IdentityParts` compartilhadas com a criação):

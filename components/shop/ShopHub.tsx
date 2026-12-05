@@ -163,7 +163,7 @@ export function ShopHub() {
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 pb-16 pt-4 sm:px-6">
+      <div className="shop-still mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 pb-16 pt-4 sm:px-6">
         {paid && (
           <p role="status" className={`rounded-xl border-[3px] border-[var(--ink)] px-3 py-2 text-sm font-bold text-[var(--ink)] ${paid === "ok" ? "bg-[var(--grass)]" : paid === "pendente" ? "bg-[var(--sun)]" : "bg-[#ffe0e0]"}`}>
             {paid === "ok"
@@ -177,7 +177,6 @@ export function ShopHub() {
         {tab === "cartas" && (
           <>
             <section className="relative overflow-hidden rounded-[22px] border-[3px] border-[var(--ink)] bg-[linear-gradient(140deg,#4a0f1c,#1b0a12)] p-4 text-white shadow-[0_5px_0_var(--ink)]">
-              <div aria-hidden className="win-rays pointer-events-none absolute -right-24 top-1/2 h-[26rem] w-[26rem] -translate-y-1/2 opacity-30" />
               <p className="relative text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--sun)]">{CARD_COLLECTION.name}</p>
               <p className="t-display relative mt-1 text-3xl [text-shadow:0_3px_0_var(--ink)]">
                 Cartas <span className="text-[#ff9d2e]">Mito</span>
@@ -189,7 +188,7 @@ export function ShopHub() {
                 const mitos = (p.cards ?? []).map((id) => exclusiveCard(id));
                 const extras = p.items.map((i) => cosmetic(i)!);
                 return (
-                  <article key={p.id} className="relative flex flex-col items-center rounded-[22px] border-[3px] border-[var(--ink)] bg-[linear-gradient(170deg,#3a0d16,#1b1038)] p-4 text-center text-white shadow-[0_5px_0_var(--ink)]">
+                  <article key={p.id} className="cv-auto relative flex flex-col items-center rounded-[22px] border-[3px] border-[var(--ink)] bg-[linear-gradient(170deg,#3a0d16,#1b1038)] p-4 text-center text-white shadow-[0_5px_0_var(--ink)]">
                     {p.tag && <span className="absolute -top-3 rounded-full border-2 border-[var(--ink)] bg-[var(--hot)] px-2.5 py-0.5 text-[0.62rem] font-extrabold uppercase tracking-wider">{p.tag}</span>}
                     <p className="t-heading text-lg">{p.name}</p>
                     <div className="my-3 flex items-center justify-center">
@@ -245,7 +244,7 @@ export function ShopHub() {
                 const styleId = p.items.find((i) => i >= 30)!;
                 const extras = p.items.filter((i) => i < 30).map((i) => cosmetic(i)!);
                 return (
-                  <article key={p.id} className="relative flex flex-col items-center rounded-[22px] border-[3px] border-[var(--ink)] bg-[linear-gradient(170deg,#3b2a8f,#1b1038)] p-4 text-center text-white shadow-[0_5px_0_var(--ink)]">
+                  <article key={p.id} className="cv-auto relative flex flex-col items-center rounded-[22px] border-[3px] border-[var(--ink)] bg-[linear-gradient(170deg,#3b2a8f,#1b1038)] p-4 text-center text-white shadow-[0_5px_0_var(--ink)]">
                     {p.tag && <span className="absolute -top-3 rounded-full border-2 border-[var(--ink)] bg-[var(--hot)] px-2.5 py-0.5 text-[0.62rem] font-extrabold uppercase tracking-wider">{p.tag}</span>}
                     <p className="t-heading text-lg">{p.name}</p>
                     {sample && (
@@ -449,7 +448,7 @@ function CardStyles({
           </div>
           <div className="mt-4 grid grid-cols-3 justify-items-center gap-x-2 gap-y-3 sm:grid-cols-5 lg:grid-cols-7">
             {cards.map((c, i) => (
-              <button key={c.key} type="button" disabled={busy !== null} onClick={() => void toggle(i)} className="relative transition-transform active:scale-95" aria-label={`${c.name}: ${styles.get(i) === style ? "tirar" : "aplicar"} estilo`}>
+              <button key={c.key} type="button" disabled={busy !== null} onClick={() => void toggle(i)} className="cv-card relative transition-transform active:scale-95" aria-label={`${c.name}: ${styles.get(i) === style ? "tirar" : "aplicar"} estilo`}>
                 <GameCard card={c} kit={kit} tag={tag} skin={styles.get(i) ?? 0} className="!text-[clamp(7px,2.2vw,10px)]" />
                 {styles.get(i) === style && (
                   <span className="absolute -right-1 -top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink)] bg-[var(--grass)] text-[var(--ink)]">

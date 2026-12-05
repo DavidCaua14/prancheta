@@ -619,3 +619,53 @@ body {
 .pcard.pcard-mito .t-num, .pcard.pcard-mito dd { color: #fff; }
 .pcard.pcard-mito dt { color: #ffd23f; }
 .pcard.pcard-mito .pcard-inner > div span[class*="text-[var(--accent)]"] { color: #ffd23f; }
+
+/* ---------- Animações leves das cartas ----------
+   Antes: brilho, borda arco-íris, holográfico e brasas animavam fundos (background-position e
+   uma variável do gradiente), e o navegador redesenhava a carta inteira a cada quadro — várias
+   cartas juntas (Loja, Elenco) deixavam tudo lento. Agora só transform/opacidade: a placa de
+   vídeo move camadas já desenhadas, sem redesenhar. */
+.pcard-idolo, .pcard-fenomeno, .pcard-mito, .pcard.skin-32, .pcard.skin-33, .pcard.skin-34 { overflow: hidden; }
+.pcard-idolo::after, .pcard-fenomeno::after, .pcard-mito::after,
+.pcard.skin-32::after, .pcard.skin-33::after, .pcard.skin-34::after {
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
+  background-size: 100% 100%;
+  transform: translateX(-130%);
+  animation: sheen-move 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+.pcard-mito::after { background: linear-gradient(115deg, transparent 38%, rgba(255, 210, 63, 0.5) 48%, rgba(255, 255, 255, 0.4) 51%, transparent 62%); }
+@keyframes sheen-move { 0%, 50% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+
+/* borda arco-íris girando: uma camada atrás da carta gira (transform), em vez de redesenhar o gradiente */
+.pcard-fenomeno, .pcard.skin-34 { animation: none; background: #8b5cf6; }
+.pcard-fenomeno::before, .pcard.skin-34::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(#ff4f8b, #ffd23f, #34c759, #3ec5ff, #8b5cf6, #ff4f8b);
+  animation: frame-spin 6s linear infinite;
+  will-change: transform;
+  z-index: -1;
+  pointer-events: none;
+}
+/* holográfico e brasas: ficam parados (o brilho que passa já dá o movimento) */
+.pcard.skin-33, .pcard.skin-33 .pcard-inner { animation: none; background-size: 100% 100%; }
+.pcard-mito .pcard-pattern { animation: none; }
+/* molduras do escudo: giram sem filtro de sombra (filtro em camada girando redesenha a cada quadro) */
+.crest-frame-21, .crest-frame-22, .crest-frame-23 { filter: none; box-shadow: none; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .pcard-fenomeno::before, .pcard.skin-34::before, .pcard-idolo::after, .pcard-fenomeno::after, .pcard-mito::after,
+  .pcard.skin-32::after, .pcard.skin-33::after, .pcard.skin-34::after { animation: none; }
+}
+/* listas longas de cartas: o que está fora da tela nem é desenhado */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+.cv-card { content-visibility: auto; contain-intrinsic-size: auto 180px; }
+/* na Loja (vitrine com muitos itens juntos) as cores animadas do nome ficam paradas e só se mexem ao passar o dedo/mouse */
+.shop-still .name-cor-5, .shop-still .name-cor-6 { animation-play-state: paused; }
+.shop-still article:hover .name-cor-5, .shop-still article:hover .name-cor-6,
+.shop-still article:active .name-cor-5, .shop-still article:active .name-cor-6 { animation-play-state: running; }
